@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
+<title id="title">Turncast · Native · 重建有序消息</title>
+<desc id="desc">按日志顺序取当前会话的用户消息、助手进度和最终回复，追加一条预测指令，在同一份请求中交给模型。</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+<path d="M1 1L8 5L1 9" fill="none" stroke="#64dfed" stroke-width="2.3" stroke-linecap="round"/>
+</marker>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="1" fill="#73867b" opacity=".19"/>
+</pattern>
+</defs>
+<rect x="0" y="0" width="960" height="540" rx="0" fill="#0c1012" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="960" height="540" rx="0" fill="url(#grid)" stroke="none" stroke-width="1.5"/>
+<rect x="32" y="25" width="6" height="28" rx="1" fill="#64dfed" stroke="none" stroke-width="1.5"/>
+<text x="52" y="48" font-size="28" font-weight="700" fill="#64dfed" text-anchor="start">Native</text>
+<text x="177" y="48" font-size="25" font-weight="600" fill="#f2f5f1" text-anchor="start">重建有序消息</text>
+<text x="928" y="46" font-size="20" font-weight="500" fill="#b5c3bd" text-anchor="end">仅当前会话 · 窗口上限 64,000 字符</text>
+<path d="M32 75H928" fill="none" stroke="#3b4542" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+<text x="34" y="111" font-size="21" font-weight="600" fill="#b5c3bd" text-anchor="start">01   读取事件 · 截止到 T</text>
+<text x="471" y="111" font-size="21" font-weight="600" fill="#b5c3bd" text-anchor="start">02   角色序列 · 一次请求</text>
+<path d="M56 160V402" fill="none" stroke="#446073" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" />
+<circle cx="56" cy="163" r="12" fill="#0c1012"/>
+<circle cx="56" cy="163" r="9" fill="#123039" stroke="#64dfed" stroke-width="2"/>
+<circle cx="56" cy="163" r="3.5" fill="#64dfed"/>
+<text x="83" y="170" font-size="22" font-weight="600" fill="#f2f5f1" text-anchor="start">用户输入</text>
+<text x="193" y="169" font-size="17.5" font-weight="500" fill="#b5c3bd" text-anchor="start" font-family="Menlo,Consolas,monospace">UserMessage</text>
+<path d="M378 163H453" fill="none" stroke="#64dfed" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" marker-end="url(#tip)"/>
+<rect x="470" y="134" width="458" height="58" rx="10" fill="#1c2221" stroke="#3b4542" stroke-width="1.5"/>
+<text x="491" y="170" font-size="19" font-weight="500" fill="#86938f" text-anchor="start" font-family="Menlo,Consolas,monospace">01</text>
+<text x="541" y="170" font-size="21" font-weight="600" fill="#64dfed" text-anchor="start" font-family="Menlo,Consolas,monospace">user</text>
+<path d="M701 149v28" fill="none" stroke="#3b4542" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+<text x="729" y="171" font-size="22" font-weight="500" fill="#f2f5f1" text-anchor="start">用户文本</text>
+<circle cx="56" cy="243" r="12" fill="#0c1012"/>
+<circle cx="56" cy="243" r="9" fill="#123039" stroke="#64dfed" stroke-width="2"/>
+<circle cx="56" cy="243" r="3.5" fill="#64dfed"/>
+<text x="83" y="250" font-size="22" font-weight="600" fill="#f2f5f1" text-anchor="start">公开进度</text>
+<text x="193" y="249" font-size="17.5" font-weight="500" fill="#b5c3bd" text-anchor="start" font-family="Menlo,Consolas,monospace">commentary</text>
+<path d="M378 243H453" fill="none" stroke="#64dfed" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" marker-end="url(#tip)"/>
+<rect x="470" y="214" width="458" height="58" rx="10" fill="#1c2221" stroke="#3b4542" stroke-width="1.5"/>
+<text x="491" y="250" font-size="19" font-weight="500" fill="#86938f" text-anchor="start" font-family="Menlo,Consolas,monospace">02</text>
+<text x="541" y="250" font-size="21" font-weight="600" fill="#64dfed" text-anchor="start" font-family="Menlo,Consolas,monospace">assistant</text>
+<path d="M701 229v28" fill="none" stroke="#3b4542" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+<text x="729" y="251" font-size="22" font-weight="500" fill="#f2f5f1" text-anchor="start">进度文本</text>
+<circle cx="56" cy="323" r="12" fill="#0c1012"/>
+<circle cx="56" cy="323" r="9" fill="#123039" stroke="#64dfed" stroke-width="2"/>
+<circle cx="56" cy="323" r="3.5" fill="#64dfed"/>
+<text x="83" y="330" font-size="22" font-weight="600" fill="#f2f5f1" text-anchor="start">最终回复</text>
+<text x="193" y="329" font-size="17.5" font-weight="500" fill="#b5c3bd" text-anchor="start" font-family="Menlo,Consolas,monospace">final_answer</text>
+<path d="M378 323H453" fill="none" stroke="#64dfed" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" marker-end="url(#tip)"/>
+<rect x="470" y="294" width="458" height="58" rx="10" fill="#1c2221" stroke="#3b4542" stroke-width="1.5"/>
+<text x="491" y="330" font-size="19" font-weight="500" fill="#86938f" text-anchor="start" font-family="Menlo,Consolas,monospace">03</text>
+<text x="541" y="330" font-size="21" font-weight="600" fill="#64dfed" text-anchor="start" font-family="Menlo,Consolas,monospace">assistant</text>
+<path d="M701 309v28" fill="none" stroke="#3b4542" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+<text x="729" y="331" font-size="22" font-weight="500" fill="#f2f5f1" text-anchor="start">回复文本</text>
+<circle cx="56" cy="403" r="12" fill="#0c1012"/>
+<circle cx="56" cy="403" r="9" fill="#123039" stroke="#64dfed" stroke-width="2"/>
+<circle cx="56" cy="403" r="3.5" fill="#64dfed"/>
+<text x="83" y="410" font-size="22" font-weight="600" fill="#f2f5f1" text-anchor="start">应用追加</text>
+<text x="193" y="409" font-size="17.5" font-weight="500" fill="#b5c3bd" text-anchor="start" font-family="Menlo,Consolas,monospace">taskInstruction</text>
+<path d="M378 403H453" fill="none" stroke="#64dfed" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" marker-end="url(#tip)"/>
+<rect x="470" y="374" width="458" height="58" rx="10" fill="#123039" stroke="#64dfed" stroke-width="1.5"/>
+<text x="491" y="410" font-size="19" font-weight="500" fill="#86938f" text-anchor="start" font-family="Menlo,Consolas,monospace">04</text>
+<text x="541" y="410" font-size="21" font-weight="600" fill="#64dfed" text-anchor="start" font-family="Menlo,Consolas,monospace">user</text>
+<path d="M701 389v28" fill="none" stroke="#3b4542" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+<text x="729" y="411" font-size="22" font-weight="500" fill="#f2f5f1" text-anchor="start">预测指令</text>
+<path d="M32 462H928" fill="none" stroke="#3b4542" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+<circle cx="44" cy="500" r="5" fill="#64dfed"/>
+<text x="63" y="508" font-size="20" font-weight="500" fill="#f2f5f1" text-anchor="start">按原顺序校验消息与指令</text>
+<text x="927" y="507" font-size="18" font-weight="600" fill="#64dfed" text-anchor="end" font-family="Menlo,Consolas,monospace">SHA-256  /  inputHash</text>
+</svg>
