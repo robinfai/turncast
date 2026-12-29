@@ -178,7 +178,7 @@
   }
 
   /* ---------- Shared Application State ---------- */
-  var NODE_ORDER = ['trigger', 'current', 'history', 'pack', 'gate', 'model', 'truth', 'compare', 'claude'];
+  var NODE_ORDER = ['trigger', 'current', 'history', 'pack', 'gate', 'model', 'truth', 'compare'];
 
   var state = {
     route: 'enhanced',        // 'enhanced' | 'native'
@@ -194,28 +194,22 @@
   /* ---------- Dataflow Specification Engine (2 Routes x 3 Operations) ---------- */
   var COMBO_SUMMARY = {
     'enhanced:stop': {
-      pill: 'Enhanced × Codex Stop',
-      text: '先存本地建议。授权后，将最近对话和更早会话的相似样例合成一条消息。'
+      text: '先存本地建议。只有开启自动预测后，才会为新回合调用 DeepSeek。'
     },
     'enhanced:link': {
-      pill: 'Enhanced × 粘贴链接',
       text: '选择一个已完成回合，用当时可见的样例生成提示词。预览后决定是否发送。'
     },
     'enhanced:replay': {
-      pill: 'Enhanced × 冻结回放',
-      text: '从快照复算候选排名，核对入选顺序与完整提示词，不访问新索引。'
+      text: '在本机重排快照里的候选样例，核对入选顺序和提示词，不调用模型。'
     },
     'native:stop': {
-      pill: 'Native × Codex Stop',
-      text: '只读取当前会话。授权后，按原顺序发送可见消息，保留助手的公开进度。'
+      text: '先存本地建议。开启自动预测后，才会把当前会话的可见消息发给 DeepSeek。'
     },
     'native:link': {
-      pill: 'Native × 粘贴链接',
       text: '选定一个已完成回合，按原始角色重建消息。预览后决定是否发送。'
     },
     'native:replay': {
-      pill: 'Native × 冻结回放',
-      text: '从快照校验消息内容、角色、顺序和预测指令，不检索其他会话。'
+      text: '在本机核对消息内容、角色、顺序和预测指令，不调用模型。'
     }
   };
 
@@ -364,10 +358,10 @@
       if (isEnh) {
         return {
           tag: '03 / PAYLOAD',
-          title: '单条提示词封装',
+          title: '合为一条用户消息',
           l1: '合并对话、样例与指令',
           l2: '单个 user 文本与 SHA-256',
-          status: '单文本封装',
+          status: 'Enhanced',
           tone: 'active',
           summary: '把当前对话放入 conversation，把其他会话的样例放入 past_examples，再一起嵌入预测提示词。',
           cells: [
@@ -379,12 +373,12 @@
       }
       return {
         tag: '03 / PAYLOAD',
-        title: '多角色消息封装',
+        title: '按角色和顺序排列消息',
         l1: '末尾追加一条 user 指令',
         l2: '消息数组与 SHA-256 摘要',
-        status: '多角色数组封装',
+        status: 'Native',
         tone: 'active',
-        summary: '每条消息保留 role 和 content。应用在末尾追加预测指令，一次请求发送整个数组。',
+        summary: '每条消息保留 role 和 content。应用在末尾追加预测指令，整个数组构成一次请求的输入。',
         cells: [
           ['消息结构', '有序多条角色消息数组，末尾追加一条 user 预测指令'],
           ['核对摘要', '对完整消息数组的紧凑原文计算 SHA-256'],
@@ -539,240 +533,48 @@
         ['输入一致性',isEnh ? '比较完整提示词的 SHA-256' : '比较有序消息数组的 SHA-256']]
     };
 
-    return {
-      tag: 'ALT / CLAUDE CODE',
-      title: 'Claude Code Stop',
-      l1: '运行独立本地路径',
-      l2: '不读取 Codex 跨会话索引',
-      status: '独立本地旁路',
-      tone: 'neutral',
-      summary: 'Claude Code 的 Stop 事件独立处理，不进入上方的 Codex 预测流程。',
-      cells: [
-        ['路径隔离', '独立本地处理链路，不混入 Codex 会话索引'],
-        ['索引边界', '不读取也不写入 Codex 跨会话候选池'],
-        ['数据范围', '仅使用 Claude Code 事件中的内容']
-      ]
-    };
   }
 
-  /* ---------- Render Desktop SVG & Mobile Pipeline ---------- */
-  function setWire(id, cls, marker) {
-    var elWire = document.getElementById(id);
-    if (!elWire) return;
-    elWire.setAttribute('class', 'svg-wire ' + cls);
-    if (marker) {
-      elWire.setAttribute('marker-end', 'url(#' + marker + ')');
+  // Both layouts read the same snapshot and mode. The map never requests a prediction.
+  const track = document.getElementById('track');
+  const stops = track.querySelectorAll('[data-node], [data-start]');
+  const inspector = document.querySelector('.flow-inspector');
+
+  function activateStop(stop) {
+    if (stop.dataset.start) state.op = stop.dataset.start;
+    state.selectedNode = stop.dataset.node || 'trigger';
+    renderFlowAll();
+    if (!stop.dataset.start && inspector.getBoundingClientRect().top > window.innerHeight - 64) {
+      inspector.scrollIntoView({block: 'nearest'});
     }
   }
 
-  function setPulse(id, running, amber) {
-    var elPulse = document.getElementById(id);
-    if (!elPulse) return;
-    if (!running) {
-      elPulse.setAttribute('class', 'svg-pulse');
-    } else {
-      elPulse.setAttribute('class', amber ? 'svg-pulse is-amber-running' : 'svg-pulse is-running');
-    }
-  }
-
-  function renderDesktopFlow() {
-    var isEnh = state.route === 'enhanced';
-    var op = state.op;
-    var accentMarker = isEnh ? 'arr-green' : 'arr-native';
-
-    // Update all node texts & visual states
-    NODE_ORDER.forEach(function (id) {
-      var spec = getNodeSpec(state.route, op, id);
-      var g = document.querySelector('#flowSvg .svg-node[data-node="' + id + '"]');
-      if (!g) return;
-
-      var cls = 'svg-node';
-      if (spec.tone === 'active') cls += ' is-active';
-      else if (spec.tone === 'skipped') cls += ' is-skipped';
-      else if (spec.tone === 'amber') cls += ' is-amber';
-      else cls += ' is-neutral';
-
-      if (id === 'model' && op === 'replay') cls += ' is-blocked-dot';
-      if (state.selectedNode === id) cls += ' is-selected';
-      g.setAttribute('class', cls);
-      g.setAttribute('aria-label', spec.title + '，' + spec.l1 + '，' + spec.l2);
-      g.setAttribute('aria-pressed', String(state.selectedNode === id));
-
-      var tagEl = document.getElementById('svg-tag-' + id);
-      var titleEl = document.getElementById('svg-title-' + id);
-      var l1El = document.getElementById('svg-l1-' + id);
-      var l2El = document.getElementById('svg-l2-' + id);
-
-      if (tagEl) tagEl.textContent = spec.tag;
-      if (titleEl) titleEl.textContent = spec.title;
-      if (l1El) l1El.textContent = spec.l1;
-      if (l2El) l2El.textContent = spec.l2;
+  stops.forEach(stop => {
+    stop.setAttribute('role', 'button');
+    stop.setAttribute('tabindex', '0');
+    stop.setAttribute('aria-controls', 'inspectorTitle inspectorSummary inspectorGrid');
+    stop.addEventListener('click', () => activateStop(stop));
+    stop.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activateStop(stop);
+      }
     });
+  });
 
-    // Update wires & optical pulses
-    setWire('edge-t-c', 'is-active', accentMarker);
-    setPulse('pulse-t-c', true, false);
-
-    setWire('edge-c-p', 'is-active', accentMarker);
-    setPulse('pulse-c-p', true, false);
-
-    if (isEnh) {
-      setWire('edge-t-h', 'is-active', accentMarker);
-      setWire('edge-h-p', 'is-active', accentMarker);
-      setPulse('pulse-t-h', true, false);
-      setPulse('pulse-h-p', true, false);
-    } else {
-      setWire('edge-t-h', 'is-skipped', 'arr-mute');
-      setWire('edge-h-p', 'is-skipped', 'arr-mute');
-      setPulse('pulse-t-h', false, false);
-      setPulse('pulse-h-p', false, false);
-    }
-
-    setWire('edge-p-g', 'is-active', accentMarker);
-    setPulse('pulse-p-g', true, false);
-
-    var histPillBg = document.getElementById('svg-hist-pill-bg');
-    var histPillText = document.getElementById('svg-hist-pill-text');
-    if (isEnh) {
-      histPillBg.setAttribute('class', 'svg-badge-bg is-accent');
-      histPillText.setAttribute('class', 'svg-badge-text is-accent');
-      histPillText.textContent = op === 'replay' ? '冻结池复核' : '跨会话启用';
-    } else {
-      histPillBg.setAttribute('class', 'svg-badge-bg');
-      histPillText.setAttribute('class', 'svg-badge-text');
-      histPillText.textContent = 'Native 已跳过';
-    }
-
-    var gateBadgeBg = document.getElementById('svg-gate-badge-bg');
-    var gateBadgeText = document.getElementById('svg-gate-badge-text');
-    var dropBadgeText = document.getElementById('svg-drop-badge-text');
-
-    var dropX = op === 'replay' ? 874 : 969;
-    dropBadgeText.setAttribute('x', dropX);
-    document.getElementById('svg-drop-badge-bg').setAttribute('x', dropX - 57);
-    if (op === 'replay') {
-      setWire('edge-g-m', 'is-blocked', 'arr-block');
-      setPulse('pulse-g-m', false, false);
-      setWire('edge-m-cmp', 'is-skipped', 'arr-mute');
-      setPulse('pulse-m-cmp', false, false);
-      setWire('edge-g-cmp', 'is-active', accentMarker);
-      setPulse('pulse-g-cmp', true, false);
-
-      gateBadgeBg.setAttribute('class', 'svg-badge-bg is-danger');
-      gateBadgeText.setAttribute('class', 'svg-badge-text is-danger');
-      gateBadgeText.textContent = '离线校验';
-      dropBadgeText.textContent = '核对原始输入';
-    } else if (op === 'stop') {
-      setWire('edge-g-m', 'is-gated', accentMarker);
-      setPulse('pulse-g-m', true, false);
-      setWire('edge-m-cmp', 'is-active', accentMarker);
-      setPulse('pulse-m-cmp', true, false);
-      setWire('edge-g-cmp', 'is-skipped', 'arr-mute');
-      setPulse('pulse-g-cmp', false, false);
-
-      gateBadgeBg.setAttribute('class', 'svg-badge-bg is-accent');
-      gateBadgeText.setAttribute('class', 'svg-badge-text is-accent');
-      gateBadgeText.textContent = '授权后发送';
-      dropBadgeText.textContent = '预测结果仅对照';
-    } else {
-      setWire('edge-g-m', 'is-active', accentMarker);
-      setPulse('pulse-g-m', true, false);
-      setWire('edge-m-cmp', 'is-active', accentMarker);
-      setPulse('pulse-m-cmp', true, false);
-      setWire('edge-g-cmp', 'is-skipped', 'arr-mute');
-      setPulse('pulse-g-cmp', false, false);
-
-      gateBadgeBg.setAttribute('class', 'svg-badge-bg is-accent');
-      gateBadgeText.setAttribute('class', 'svg-badge-text is-accent');
-      gateBadgeText.textContent = '确认后发送';
-      dropBadgeText.textContent = '预测结果仅对照';
-    }
-
-    document.querySelector('.svg-pill-text').textContent = op === 'replay' ? '离线校验 · 使用原快照，无需真实下一句' : '目标下一句只供核对，不进入本次请求';
-    setWire('edge-tr-cmp', 'is-amber', 'arr-amber');
-    setPulse('pulse-tr-cmp', true, true);
-  }
-
-  function createMobileNodeBtn(id) {
-    var spec = getNodeSpec(state.route, state.op, id);
-    var cls = 'm-node';
-    if (spec.tone === 'active') cls += ' is-active';
-    else if (spec.tone === 'skipped') cls += ' is-skipped';
-    else if (spec.tone === 'amber') cls += ' is-amber';
-    if (state.selectedNode === id) cls += ' is-selected';
-
-    var btn = el('button', {
-      type: 'button',
-      className: cls,
-      'data-m-node': id
-    }, [
-      el('div', { className: 'm-node-top' }, [
-        el('span', { className: 'm-node-code', text: spec.tag }),
-        el('span', { className: 'm-node-status', text: spec.status })
-      ]),
-      el('div', { className: 'm-node-title', text: spec.title }),
-      el('div', { className: 'm-node-desc', text: spec.l1 + '，' + spec.l2 })
-    ]);
-
-    btn.addEventListener('click', function () {
-      state.selectedNode = id;
-      renderFlowAll();
-      document.querySelector('.flow-inspector').scrollIntoView({block:'nearest'});
+  function renderTrack() {
+    document.body.dataset.op = state.op;
+    document.querySelector('.is-pred .specimen-tag').textContent = state.op === 'replay' ? '原预测' : '预测下句';
+    stops.forEach(stop => {
+      const node = stop.dataset.node;
+      if (node) {
+        const spec = getNodeSpec(state.route, state.op, node);
+        stop.setAttribute('aria-label', spec.title + '，' + spec.l1 + '，' + spec.l2);
+      } else {
+        stop.setAttribute('aria-label', stop.dataset.start === 'stop' ? '看 Codex Stop 流程' : '看粘贴会话链接流程');
+      }
+      stop.setAttribute('aria-pressed', String(node ? node === state.selectedNode : stop.dataset.start === state.op));
     });
-    return btn;
-  }
-
-  function createMobileConnector(label, variant) {
-    var cls = 'm-connector' + (variant ? ' ' + variant : '');
-    return el('div', { className: cls }, [
-      el('span', { className: 'm-connector-tag', text: label })
-    ]);
-  }
-
-  function renderMobileFlow() {
-    var host = document.getElementById('mobilePipeline');
-    if (!host) return;
-    host.textContent = '';
-
-    var isEnh = state.route === 'enhanced';
-    var op = state.op;
-
-    host.appendChild(createMobileNodeBtn('trigger'));
-    host.appendChild(createMobileConnector(op === 'replay'
-      ? (isEnh ? '读取已存对话和候选池' : '读取已存消息序列')
-      : (isEnh ? '读取对话并检索历史' : '只读当前会话'), ''));
-
-    var branch = el('div', { className: 'm-branch-grid' }, [
-      createMobileNodeBtn('current'),
-      createMobileNodeBtn('history')
-    ]);
-    host.appendChild(branch);
-
-    host.appendChild(createMobileConnector(isEnh ? '合并单条 user 文本' : '封装多角色消息数组', ''));
-    host.appendChild(createMobileNodeBtn('pack'));
-
-    host.appendChild(createMobileConnector('不含私有指令 · 缓存 · 工具 · 推理', ''));
-    host.appendChild(createMobileNodeBtn('gate'));
-
-    if (op === 'replay') {
-      host.appendChild(createMobileConnector('离线回放阻断联网，不预测', 'is-blocked'));
-    } else if (op === 'stop') {
-      host.appendChild(createMobileConnector('明确授权后仅新回合异步发送', ''));
-    } else {
-      host.appendChild(createMobileConnector('预览确认后发给所选模型', ''));
-    }
-    host.appendChild(createMobileNodeBtn('model'));
-
-    host.appendChild(el('div', { className: 'm-barrier', text: op === 'replay' ? '用原快照核对输入' : '本轮答案只供核对' }));
-
-    host.appendChild(createMobileNodeBtn('truth'));
-    host.appendChild(createMobileConnector(op === 'replay' ? '与本地校验结果并排对照' : '与预测候选独立并排对照', 'is-amber'));
-    host.appendChild(createMobileNodeBtn('compare'));
-
-    var claudeWrap = el('div', { className: 'm-claude-note' }, [
-      createMobileNodeBtn('claude')
-    ]);
-    host.appendChild(claudeWrap);
   }
 
   function renderInspector() {
@@ -783,11 +585,14 @@
     var sumEl = document.getElementById('inspectorSummary');
     var gridEl = document.getElementById('inspectorGrid');
 
-    stepEl.textContent = spec.tag;
+    stepEl.textContent = spec.tag.split(' / ')[0];
     stepEl.className = spec.tone === 'amber' ? 'inspector-step is-amber' : 'inspector-step';
     titleEl.textContent = spec.title;
     stateEl.textContent = spec.status;
     sumEl.textContent = spec.summary;
+    if (state.op === 'replay' && state.selectedNode === 'pack') {
+      sumEl.textContent += '回放时只在本机重建和核对这份输入。';
+    }
 
     gridEl.textContent = '';
     spec.cells.forEach(function (pair) {
@@ -806,7 +611,7 @@
       btn.setAttribute('aria-pressed', btn.getAttribute('data-route') === state.route ? 'true' : 'false');
     });
 
-    var opBtns = document.querySelectorAll('[data-op]');
+    var opBtns = document.querySelectorAll('button[data-op]');
     opBtns.forEach(function (btn) {
       btn.setAttribute('aria-pressed', btn.getAttribute('data-op') === state.op ? 'true' : 'false');
     });
@@ -818,12 +623,10 @@
 
     var combo = COMBO_SUMMARY[state.route + ':' + state.op];
     if (combo) {
-      document.getElementById('flowSummaryPill').textContent = combo.pill;
       document.getElementById('flowSummaryText').textContent = combo.text;
     }
 
-    renderDesktopFlow();
-    renderMobileFlow();
+    renderTrack();
     renderInspector();
   }
 
@@ -1160,25 +963,10 @@
     });
   });
 
-  document.querySelectorAll('[data-op]').forEach(function (btn) {
+  document.querySelectorAll('button[data-op]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       state.op = btn.getAttribute('data-op');
       renderFlowAll();
-    });
-  });
-
-  document.querySelectorAll('#flowSvg .svg-node').forEach(function (g) {
-    var id = g.getAttribute('data-node');
-    g.addEventListener('click', function () {
-      state.selectedNode = id;
-      renderFlowAll();
-    });
-    g.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        state.selectedNode = id;
-        renderFlowAll();
-      }
     });
   });
 
@@ -1260,6 +1048,10 @@
     var key = item.id || String(state.caseIndex);
     state.revealedMap[key] = !state.revealedMap[key];
     renderDemo();
+  });
+
+  document.querySelector('a[href="#architecture"]').addEventListener('click', () => {
+    document.getElementById('architecture').open = true;
   });
 
   /* ---------- Initial Boot ---------- */

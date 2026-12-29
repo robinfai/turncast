@@ -1,98 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">
-<title id="title">Turncast · 预测与复现架构</title>
-<desc id="desc">Stop 或粘贴链接选定截止时间。选择 Enhanced 或 Native 组装输入，保存快照后经授权发送。模型返回的建议与实际下一句只在本地对照。快照可在本地独立回放。</desc>
-<defs>
-<marker id="muted" viewBox="0 0 12 12" markerWidth="11" markerHeight="11" refX="10" refY="6" markerUnits="userSpaceOnUse" orient="auto">
-<path d="M1 1L10 6L1 11" fill="none" stroke="#94aca0" stroke-width="2.5" stroke-linecap="round"/>
-</marker>
-<marker id="a" viewBox="0 0 12 12" markerWidth="11" markerHeight="11" refX="10" refY="6" markerUnits="userSpaceOnUse" orient="auto">
-<path d="M1 1L10 6L1 11" fill="none" stroke="#56f498" stroke-width="2.5" stroke-linecap="round"/>
-</marker>
-<marker id="b" viewBox="0 0 12 12" markerWidth="11" markerHeight="11" refX="10" refY="6" markerUnits="userSpaceOnUse" orient="auto">
-<path d="M1 1L10 6L1 11" fill="none" stroke="#66e0ea" stroke-width="2.5" stroke-linecap="round"/>
-</marker>
-<marker id="o" viewBox="0 0 12 12" markerWidth="11" markerHeight="11" refX="10" refY="6" markerUnits="userSpaceOnUse" orient="auto">
-<path d="M1 1L10 6L1 11" fill="none" stroke="#ffc269" stroke-width="2.5" stroke-linecap="round"/>
-</marker>
-</defs>
-<rect x="0" y="0" width="1440" height="760" rx="0" fill="#0c1012" stroke="none" stroke-width="1.5"/>
-<rect x="39" y="34" width="7" height="33" rx="1" fill="#56f498" stroke="none" stroke-width="1.5"/>
-<text x="61" y="62" font-size="33" fill="#f4f8f7" font-weight="700" text-anchor="start">Turncast</text>
-<text x="235" y="61" font-size="28" fill="#f4f8f7" font-weight="600" text-anchor="start">预测与复现架构</text>
-<text x="1400" y="58" font-size="17" fill="#9baea7" font-weight="500" text-anchor="end" font-family="Menlo,Consolas,monospace">CODEX  /  v1.0.0</text>
-<path d="M40 97H1400" stroke="#455550" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-<path d="M1118 116V675" stroke="#455550" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 7"/>
-<text x="40" y="141" font-size="20" fill="#9baea7" font-weight="600" text-anchor="start">01  接收事件</text>
-<text x="303" y="141" font-size="20" fill="#9baea7" font-weight="600" text-anchor="start">02  确定截止点</text>
-<text x="563" y="141" font-size="20" fill="#9baea7" font-weight="600" text-anchor="start">03  组装输入 · 二选一</text>
-<text x="867" y="141" font-size="20" fill="#9baea7" font-weight="600" text-anchor="start">04  本地保存</text>
-<text x="1165" y="141" font-size="20" fill="#9baea7" font-weight="600" text-anchor="start">05  模型服务</text>
-<rect x="40" y="176" width="215" height="144" rx="14" fill="#151c1f" stroke="#3b4547" stroke-width="1.5"/>
-<text x="58" y="205" font-size="15.5" fill="#94aca0" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">bin/hook.dart</text>
-<text x="58" y="241" font-size="23" fill="#f4f8f7" font-weight="650" text-anchor="start">Codex Stop</text>
-<text x="58" y="275" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">按回合去重</text>
-<text x="58" y="302" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">先保存本地建议</text>
-<rect x="40" y="361" width="215" height="144" rx="14" fill="#151c1f" stroke="#3b4547" stroke-width="1.5"/>
-<text x="58" y="390" font-size="15.5" fill="#94aca0" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">codex://threads</text>
-<text x="58" y="426" font-size="23" fill="#f4f8f7" font-weight="650" text-anchor="start">粘贴链接</text>
-<text x="58" y="460" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">预览已完成回合</text>
-<text x="58" y="487" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">按次选择模式</text>
-<rect x="303" y="238" width="204" height="202" rx="14" fill="#151c1f" stroke="#3b4547" stroke-width="1.5"/>
-<text x="321" y="267" font-size="15.5" fill="#94aca0" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">prepareForecast</text>
-<text x="321" y="303" font-size="23" fill="#f4f8f7" font-weight="650" text-anchor="start">定位当前会话</text>
-<text x="321" y="337" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">session + turn</text>
-<text x="321" y="364" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">读取至目标回合的</text>
-<text x="321" y="391" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">task_complete</text>
-<text x="321" y="418" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">记为时点 T</text>
-<rect x="563" y="164" width="248" height="167" rx="14" fill="#142e24" stroke="#56f498" stroke-width="1.5"/>
-<text x="581" y="193" font-size="15.5" fill="#56f498" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">ENHANCED</text>
-<text x="581" y="229" font-size="23" fill="#f4f8f7" font-weight="650" text-anchor="start">跨会话检索</text>
-<text x="581" y="263" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">最近最多 8 轮对话</text>
-<text x="581" y="290" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">T 前的样例最多 5 条</text>
-<text x="581" y="317" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">组合成单条 user 消息</text>
-<rect x="563" y="350" width="248" height="167" rx="14" fill="#142c35" stroke="#66e0ea" stroke-width="1.5"/>
-<text x="581" y="379" font-size="15.5" fill="#66e0ea" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">NATIVE</text>
-<text x="581" y="415" font-size="23" fill="#f4f8f7" font-weight="650" text-anchor="start">重建有序消息</text>
-<text x="581" y="449" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">用户、公开进度、回复</text>
-<text x="581" y="476" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">末尾追加预测指令</text>
-<text x="581" y="503" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">跳过跨会话索引</text>
-<rect x="867" y="238" width="207" height="202" rx="14" fill="#151c1f" stroke="#3b4547" stroke-width="1.5"/>
-<text x="885" y="267" font-size="15.5" fill="#94aca0" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">freezeInput</text>
-<text x="885" y="303" font-size="23" fill="#f4f8f7" font-weight="650" text-anchor="start">保存输入快照</text>
-<text x="885" y="337" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">记录原文和 SHA-256</text>
-<text x="885" y="364" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">校验模式与授权</text>
-<text x="885" y="391" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">完整候选池留在本机</text>
-<text x="885" y="418" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">按协议封装消息</text>
-<rect x="1165" y="237" width="235" height="203" rx="14" fill="#151c1f" stroke="#3b4547" stroke-width="1.5"/>
-<text x="1183" y="266" font-size="15.5" fill="#94aca0" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">requestBody</text>
-<text x="1183" y="302" font-size="23" fill="#f4f8f7" font-weight="650" text-anchor="start">授权后调用</text>
-<text x="1183" y="336" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">Stop 自动用 DeepSeek</text>
-<text x="1183" y="363" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">链接手动选模型</text>
-<text x="1183" y="390" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">返回一句建议或空值</text>
-<text x="1183" y="417" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">不自动发送建议</text>
-<path d="M255 248H269Q279 248 279 258V294Q279 304 289 304H299" stroke="#94aca0" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#muted)"/>
-<path d="M255 433H269Q279 433 279 423V385Q279 375 289 375H299" stroke="#94aca0" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#muted)"/>
-<path d="M507 312H524Q535 312 535 301V259Q535 248 546 248H559" stroke="#56f498" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#a)"/>
-<path d="M507 368H524Q535 368 535 379V422Q535 433 546 433H559" stroke="#66e0ea" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#b)"/>
-<path d="M811 248H829Q839 248 839 258V302Q839 312 849 312H863" stroke="#56f498" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#a)"/>
-<path d="M811 433H829Q839 433 839 423V378Q839 368 849 368H863" stroke="#66e0ea" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#b)"/>
-<path d="M1074 332H1160" stroke="#94aca0" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#muted)"/>
-<text x="1118" y="311" font-size="16" fill="#9baea7" font-weight="500" text-anchor="middle">请求</text>
-<rect x="40" y="563" width="336" height="104" rx="14" fill="#302616" stroke="#ffc269" stroke-width="1.5"/>
-<text x="60" y="603" font-size="22" fill="#ffc269" font-weight="650" text-anchor="start">真实下一句</text>
-<text x="60" y="640" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">T 之后 · 仅供核对，不参与预测</text>
-<rect x="441" y="563" width="370" height="104" rx="14" fill="#151c1f" stroke="#3b4547" stroke-width="1.5"/>
-<text x="461" y="603" font-size="22" fill="#f4f8f7" font-weight="600" text-anchor="start">Flutter 客户端  /  预测记录</text>
-<text x="461" y="640" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">查看会话与建议，人工核对语义</text>
-<path d="M376 613H437" stroke="#ffc269" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 7" marker-end="url(#o)"/>
-<path d="M1282 440V521Q1282 537 1266 537H643Q626 537 626 554V559" stroke="#94aca0" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#muted)"/>
-<text x="1282" y="492" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="middle">建议返回本机</text>
-<rect x="867" y="563" width="207" height="104" rx="14" fill="#151c1f" stroke="#3b4547" stroke-width="1.5"/>
-<text x="886" y="603" font-size="22" fill="#f4f8f7" font-weight="600" text-anchor="start">离线回放</text>
-<text x="886" y="640" font-size="18" fill="#bdd0c8" font-weight="500" text-anchor="start">校验输入与摘要</text>
-<path d="M967 440V558" stroke="#0c1012" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-<path d="M967 440V558" stroke="#94aca0" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 7" marker-end="url(#muted)"/>
-<path d="M40 696H1400" stroke="#455550" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-<text x="40" y="733" font-size="19" fill="#bdd0c8" font-weight="500" text-anchor="start">快照校验无需模型调用。Enhanced 复算候选排序，Native 校验消息的内容与顺序。</text>
-<text x="1400" y="733" font-size="18" fill="#9baea7" font-weight="600" text-anchor="end">自动联网默认关闭</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+<title id="title">Turncast　预测与输入复现</title><desc id="desc">两种入口共用截止时间，选择一种方式组装输入，授权后才发送，返回的预测仅在本地与实际下一句比对。</desc>
+<rect width="1440" height="760" fill="#141311"/>
+<text x="36" y="58" text-anchor="start" fill="#eee8da" font-size="34" font-weight="700" font-family="Songti SC,STSong,Georgia,serif">Turncast　预测与输入复现</text>
+<text x="1404" y="55" text-anchor="end" fill="#9e9587" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">Codex · macOS　1.0.0</text>
+<path d="M36 80H1404M36 85H1404" fill="none" stroke="#eee8da" stroke-width="1.5"/>
+<path d="M1109 110V239M1109 279V508M1109 536V665" fill="none" stroke="#9e9587" stroke-width="1.7" stroke-dasharray="6 7"/>
+<text x="1086" y="135" text-anchor="end" fill="#9e9587" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">本机处理</text>
+<text x="1134" y="135" text-anchor="start" fill="#9e9587" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">模型服务</text>
+<path d="M42 223H215Q242 223 242 250V282Q242 309 269 309H430" fill="none" stroke="#6ba2ff" stroke-width="4"/>
+<path d="M42 395H215Q242 395 242 368V336Q242 309 269 309" fill="none" stroke="#6ba2ff" stroke-width="4"/>
+<text x="42" y="161" text-anchor="start" fill="#9e9587" font-size="17" font-weight="500" font-family="Menlo,Consolas,monospace">bin/hook.dart</text>
+<text x="42" y="201" text-anchor="start" fill="#eee8da" font-size="26" font-weight="680" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">Codex Stop</text>
+<circle cx="52" cy="223" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
+<text x="42" y="259" text-anchor="start" fill="#eee8da" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">去重并保存本地建议</text>
+<text x="42" y="333" text-anchor="start" fill="#9e9587" font-size="17" font-weight="500" font-family="Menlo,Consolas,monospace">codex://threads</text>
+<text x="42" y="373" text-anchor="start" fill="#eee8da" font-size="26" font-weight="680" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">粘贴链接</text>
+<circle cx="52" cy="395" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
+<text x="42" y="431" text-anchor="start" fill="#eee8da" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">选择已完成的回合</text>
+<circle cx="334" cy="309" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
+<text x="334" y="248" text-anchor="middle" fill="#9e9587" font-size="17" font-weight="500" font-family="Menlo,Consolas,monospace">prepareForecast</text>
+<text x="334" y="284" text-anchor="middle" fill="#eee8da" font-size="24" font-weight="660" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">确定时点 T</text>
+<text x="334" y="349" text-anchor="middle" fill="#9e9587" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">对应会话和回合</text>
+<text x="334" y="378" text-anchor="middle" fill="#9e9587" font-size="18" font-weight="500" font-family="Menlo,Consolas,monospace">task_complete</text>
+<path d="M430 309Q459 309 459 280V250Q459 220 489 220H772Q802 220 802 250V280Q802 309 831 309" fill="none" stroke="#ee6a52" stroke-width="4"/>
+<path d="M831 309H1304" fill="none" stroke="#6ba2ff" stroke-width="4"/>
+<path d="M430 309Q459 309 459 338V382Q459 412 489 412H772Q802 412 802 382V338Q802 309 831 309" fill="none" stroke="#6ba2ff" stroke-width="4"/>
+<circle cx="510" cy="220" r="8" fill="#141311" stroke="#ee6a52" stroke-width="3.8"/>
+<text x="496" y="158" text-anchor="start" fill="#ee6a52" font-size="27" font-weight="700" font-family="Songti SC,STSong,Georgia,serif">Enhanced</text>
+<text x="496" y="196" text-anchor="start" fill="#eee8da" font-size="23" font-weight="650" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">跨会话检索</text>
+<text x="496" y="255" text-anchor="start" fill="#eee8da" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">最多 8 轮对话和 5 个历史样例</text>
+<text x="496" y="284" text-anchor="start" fill="#9e9587" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">合为一条用户消息</text>
+<circle cx="510" cy="412" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
+<text x="496" y="350" text-anchor="start" fill="#6ba2ff" font-size="27" font-weight="700" font-family="Songti SC,STSong,Georgia,serif">Native</text>
+<text x="496" y="388" text-anchor="start" fill="#eee8da" font-size="23" font-weight="650" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">仅当前会话</text>
+<text x="496" y="447" text-anchor="start" fill="#eee8da" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用户输入、助手进度与最终回复</text>
+<text x="496" y="476" text-anchor="start" fill="#9e9587" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">按原顺序追加预测指令</text>
+<path d="M888 309l-16 -9v18Z" fill="#6ba2ff"/>
+<circle cx="947" cy="309" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
+<text x="947" y="247" text-anchor="middle" fill="#9e9587" font-size="17" font-weight="500" font-family="Menlo,Consolas,monospace">freezeInput</text>
+<text x="947" y="284" text-anchor="middle" fill="#eee8da" font-size="24" font-weight="650" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">保存输入快照</text>
+<text x="968" y="349" text-anchor="start" fill="#eee8da" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">原文与摘要</text>
+<text x="968" y="377" text-anchor="start" fill="#ee6a52" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">授权后发送</text>
+<path d="M947 319V508M947 536V579" fill="none" stroke="#9e9587" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M938 562L947 578L956 562" fill="none" stroke="#9e9587" stroke-width="2.5"/>
+<path d="M1109 289V329" fill="none" stroke="#ee6a52" stroke-width="5"/>
+<text x="1109" y="268" text-anchor="middle" fill="#ee6a52" font-size="20" font-weight="660" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">授权</text>
+<path d="M1188 309l-16 -9v18Z" fill="#6ba2ff"/>
+<circle cx="1304" cy="309" r="8" fill="#6ba2ff" stroke="#6ba2ff" stroke-width="3.8"/>
+<text x="1410" y="196" text-anchor="end" fill="#9e9587" font-size="17" font-weight="500" font-family="Menlo,Consolas,monospace">requestBody</text>
+<text x="1410" y="231" text-anchor="end" fill="#eee8da" font-size="21" font-weight="630" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">Stop 自动用 DeepSeek</text>
+<text x="1410" y="264" text-anchor="end" fill="#eee8da" font-size="21" font-weight="630" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">链接可手动选模型</text>
+<path d="M1304 309V478Q1304 522 1260 522H678Q636 522 636 564V589" fill="none" stroke="#6ba2ff" stroke-width="4"/>
+<text x="1282" y="404" text-anchor="end" fill="#6ba2ff" font-size="21" font-weight="630" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">一句建议或空值</text>
+<text x="1282" y="441" text-anchor="end" fill="#9e9587" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">返回本机</text>
+<path d="M1152 522l16 -9v18Z" fill="#6ba2ff"/>
+<circle cx="636" cy="598" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
+<path d="M42 598H628" fill="none" stroke="#ee6a52" stroke-width="2.9" stroke-dasharray="7 7"/>
+<path d="M376 598l-16 -9v18Z" fill="#ee6a52"/>
+<circle cx="52" cy="598" r="8" fill="#141311" stroke="#ee6a52" stroke-width="3.8"/>
+<text x="42" y="572" text-anchor="start" fill="#ee6a52" font-size="24" font-weight="670" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">真实下一句</text>
+<text x="42" y="638" text-anchor="start" fill="#eee8da" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">只用来核对，不进入本轮预测</text>
+<text x="410" y="572" text-anchor="start" fill="#eee8da" font-size="24" font-weight="660" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">Flutter 客户端</text>
+<text x="410" y="638" text-anchor="start" fill="#eee8da" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">按会话查看建议，人工核对语义</text>
+<path d="M902 598H993" fill="none" stroke="#9e9587" stroke-width="4"/>
+<text x="978" y="578" text-anchor="start" fill="#eee8da" font-size="23" font-weight="660" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">离线回放</text>
+<text x="878" y="638" text-anchor="start" fill="#eee8da" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">在本地复算输入和摘要</text>
+<path d="M36 677H1404" fill="none" stroke="#eee8da" stroke-width="1.7"/>
+<text x="40" y="722" text-anchor="start" fill="#eee8da" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">Enhanced 用原候选池重新排序。Native 核对每条消息。两种回放均不调用模型。</text>
+<text x="1400" y="722" text-anchor="end" fill="#ee6a52" font-size="21" font-weight="600" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">自动预测默认关闭</text>
 </svg>

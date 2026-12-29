@@ -1,374 +1,430 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
+  <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#f6f9f8">
-  <meta name="description" content="Turncast 是一款 macOS 下一句预测工具。切换 Enhanced 和 Native，对照 Codex 会话如何变成模型输入，用虚构案例验证回放。">
-  <title>Turncast · 下一句预测的数据流与架构</title>
-  <link rel="icon" type="image/png" href="icon.png">
-  <script src="theme.js"></script>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turncast — 为 macOS 上的 Agent 会话预测下一句</title>
+  <meta name="description" content="Turncast 为 macOS 上的 Agent 会话预测下一句。同一段对话，提供 Enhanced 与 Native 两种预测方式，支持离线快照核对。">
+  <link rel="icon" href="icon.png">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf7ef">
+  <script src="theme.js?v=folio1"></script>
+  <link rel="stylesheet" href="styles.css?v=folio1">
 </head>
-<body data-route="enhanced">
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#flow" aria-label="Turncast 首页">
-        <img class="brand-icon" src="icon.png" alt="Turncast 图标" width="28" height="28">
-        <span class="brand-name">Turncast</span>
-        <span class="brand-cursor" aria-hidden="true"></span>
-        <span class="brand-ver">v1.0.0</span>
-      </a>
+<body id="top" data-op="stop" data-route="enhanced">
+  <a class="skip-link" href="#main">跳到正文</a>
 
-      <nav class="nav-links" aria-label="页面导航">
-        <a href="#flow">数据流</a>
-        <a href="#modes">两种模式</a>
-        <a href="#evolution">演进</a>
-        <a href="#demo">离线演练</a>
-        <a href="#privacy">隐私与回放</a>
-        <a href="#source">源码与下载</a>
-      </nav>
+  <header class="masthead">
+    <div class="container">
+      <div class="masthead-bar">
+        <a class="brand" href="#top">
+          <img src="icon.png" alt="Turncast 图标" width="22" height="22">
+          <strong>Turncast</strong>
+        </a>
 
-      <div class="header-tools">
-        <div class="appearance" role="group" aria-label="外观">
-          <button type="button" title="跟随系统" aria-label="跟随系统" data-appearance="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8m-4-4v4"/></svg></button>
-          <button type="button" title="浅色" aria-label="浅色" data-appearance="light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
-          <button type="button" title="深色" aria-label="深色" data-appearance="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg></button>
+        <nav class="site-nav" aria-label="页面导航">
+          <a href="#modes">两种输入</a>
+          <a href="#architecture">完整架构</a>
+          <a href="#evolution">实现演进</a>
+          <a href="#demo">离线演练</a>
+          <a href="#privacy">隐私边界</a>
+          <a href="#source">安装与源码</a>
+        </nav>
+
+        <div class="masthead-tools">
+          <div class="appearance" role="group" aria-label="外观">
+            <button type="button" title="跟随系统" aria-label="跟随系统" data-appearance="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8m-4-4v4"/></svg></button>
+            <button type="button" title="浅色" aria-label="浅色" data-appearance="light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+            <button type="button" title="深色" aria-label="深色" data-appearance="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg></button>
+          </div>
+          <a class="nav-gh" href="https://github.com/robinfai/turncast" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="nav-dl" href="https://github.com/robinfai/turncast/releases/download/v1.0.0/Turncast-1.0.0-3-arm64.zip" target="_blank" rel="noopener noreferrer">下载 Mac 版</a>
         </div>
-        <a class="topbar-cta" href="https://github.com/robinfai/turncast/releases/download/v1.0.0/Turncast-1.0.0-3-arm64.zip">
-        <span>下载 macOS 版</span>
-      </a>
       </div>
     </div>
   </header>
 
-  <main>
-    <section id="flow" class="hero">
+  <main id="main">
+    <section class="hero-sheet" id="flow" aria-labelledby="heroTitle">
       <div class="container">
-        <div class="hero-head">
-          <div>
-            <div class="hero-kicker">
-              <span class="hero-kicker-dot" aria-hidden="true"></span>
-              <span>TURNCAST  /  01   数据流</span>
+        <div class="hero-grid">
+          <div class="hero-main">
+            <p class="hero-intro">Turncast 为 macOS 上的 Agent 会话预测下一句</p>
+            <h1 id="heroTitle" class="hero-title">同一段对话，<span>两种预测方式。</span></h1>
+            <div class="hero-specimen" aria-label="预测示例">
+              <p class="specimen-row"><span class="specimen-tag">助手回复</span><span>「分页排序已修复。」</span></p>
+              <p class="specimen-row is-pred"><span class="specimen-tag">预测下句</span><span><em>「</em>翻到第二页还会重复吗？<em>」</em></span></p>
             </div>
-            <h1 class="hero-title">下一句预测是怎么生成的？</h1>
-            <p class="hero-sub">Turncast 在编程助手回复后，预测你接下来想说什么。切换路线，看看哪些消息会发给模型。</p>
+            <p class="hero-scope"><strong>发不发，由你决定。</strong>Codex 支持两种模式，Claude Code 仅提供本地建议。</p>
           </div>
 
-          <div class="hero-download">
-            <div class="hero-btn-row">
-              <a class="btn-primary" href="https://github.com/robinfai/turncast/releases/download/v1.0.0/Turncast-1.0.0-3-arm64.zip">
-                <span>下载 Turncast 1.0.0</span>
-              </a>
-              <a class="btn-ghost" href="#demo">
-                <span>离线演练</span>
-              </a>
+          <div class="hero-side">
+            <div class="route-tabs" role="group" aria-label="切换预测模式">
+              <button type="button" data-route="enhanced" aria-pressed="true">Enhanced</button>
+              <button type="button" data-route="native" aria-pressed="false">Native</button>
             </div>
-            <div class="hero-meta">
-              <span>Apple 芯片</span>
-              <span class="sep-dot">/</span>
-              <span>macOS 14+</span>
-              <span class="sep-dot">/</span>
-              <span>Apple 已公证</span>
-              <span class="sep-dot">/</span>
-              <a href="https://github.com/robinfai/turncast/releases/download/v1.0.0/SHA256SUMS.txt">校验文件</a>
-              <span class="sep-dot">/</span>
-              <a href="https://github.com/robinfai/turncast/releases/tag/v1.0.0">发行说明</a>
+            <div data-only="enhanced">
+              <p class="route-note">Enhanced 参考你过去在相似场景中的下一句。</p>
+              <p class="route-note-meta">把当前对话和历史样例合成一条用户消息。最多取最近 8 轮对话和 5 个更早会话的样例。</p>
+            </div>
+            <div data-only="native">
+              <p class="route-note">Native 只取当前会话，保留角色和顺序。</p>
+              <p class="route-note-meta">依次保留用户输入、助手公开进度和最终回复，末尾追加预测指令。最多保留 64,000 字符。</p>
             </div>
           </div>
         </div>
 
-        <div class="flow-shell" aria-label="Turncast 真实数据流交互图">
-          <div class="flow-toolbar">
-            <div class="control-group">
-              <span class="control-label">预测路线</span>
-              <div class="segmented" role="group" aria-label="选择预测路线">
-                <button type="button" class="seg-btn" data-route="enhanced" aria-pressed="true">
-                  <span class="seg-dot" aria-hidden="true"></span>
-                  <span>Enhanced 跨会话</span>
-                </button>
-                <button type="button" class="seg-btn" data-route="native" aria-pressed="false">
-                  <span class="seg-dot" aria-hidden="true"></span>
-                  <span>Native 当前会话</span>
-                </button>
-              </div>
+        <figure class="track-stage">
+          <div class="track-bar">
+            <div class="op-switch" role="group" aria-label="切换触发与操作模式">
+              <button type="button" data-op="stop" aria-pressed="true">Codex Stop</button>
+              <button type="button" data-op="link" aria-pressed="false">粘贴链接</button>
+              <button type="button" data-op="replay" aria-pressed="false">冻结回放</button>
             </div>
-
-            <div class="control-group">
-              <span class="control-label">查看流程</span>
-              <div class="segmented" role="group" aria-label="选择操作维度">
-                <button type="button" class="seg-btn" data-op="stop" aria-pressed="true">
-                  <span>Codex Stop</span>
-                </button>
-                <button type="button" class="seg-btn" data-op="link" aria-pressed="false">
-                  <span>粘贴链接</span>
-                </button>
-                <button type="button" class="seg-btn" data-op="replay" aria-pressed="false">
-                  <span>冻结回放</span>
-                </button>
-              </div>
-            </div>
+            <p id="flowSummaryText" class="flow-summary">Stop 触发后按回合去重。授权后，Enhanced 将最近对话与更早会话的样例合并为一条消息。</p>
           </div>
 
-          <div class="flow-telemetry">
-            <div class="telemetry-main">
-              <span id="flowSummaryPill" class="telemetry-pill">Enhanced × Codex Stop</span>
-              <p id="flowSummaryText" class="telemetry-text">默认先在本地保存建议。开启自动预测后，才会调用模型。</p>
-            </div>
-            <span class="telemetry-hint">点选节点查看细节<a class="diagram-link architecture-quick" href="diagrams/architecture.svg" data-plate="architecture" aria-label="放大查看预测与复现架构">完整架构图 ↗</a></span>
-          </div>
-
-          <!-- Desktop Precision SVG Dataflow -->
-          <div class="flow-stage-desktop">
-            <svg id="flowSvg" class="flow-svg" viewBox="0 0 1200 472" role="group" aria-label="Turncast 真实数据流向图">
-              <defs>
-                <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--green)"></path>
-                </marker>
-                <marker id="arr-native" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--native)"></path>
-                </marker>
-                <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--amber)"></path>
-                </marker>
-                <marker id="arr-mute" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--text-mute)"></path>
-                </marker>
-                <marker id="arr-block" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 2 2 L 8 8 M 8 2 L 2 8" stroke="var(--danger)" stroke-width="1.8" stroke-linecap="round"></path>
-                </marker>
-              </defs>
-
-              <!-- Base Wires -->
-              <g id="svgWires">
-                <path id="edge-t-c" class="svg-wire is-active" d="M 208 138 C 232 138, 230 86, 252 86" marker-end="url(#arr-green)"></path>
-                <path id="edge-t-h" class="svg-wire is-active" d="M 208 182 C 232 182, 230 232, 252 232" marker-end="url(#arr-green)"></path>
-                <path id="edge-c-p" class="svg-wire is-active" d="M 486 86 C 510 86, 508 138, 530 138" marker-end="url(#arr-green)"></path>
-                <path id="edge-h-p" class="svg-wire is-active" d="M 486 232 C 510 232, 508 182, 530 182" marker-end="url(#arr-green)"></path>
-                <path id="edge-p-g" class="svg-wire is-active" d="M 744 160 L 782 160" marker-end="url(#arr-green)"></path>
-                <path id="edge-g-m" class="svg-wire is-gated" d="M 964 160 L 1000 160" marker-end="url(#arr-green)"></path>
-                <path id="edge-m-cmp" class="svg-wire is-active" d="M 1093 220 L 1093 256 Q 1093 272 1077 272 L 844 272 Q 828 272 828 288 L 828 382 Q 828 398 812 398 L 746 398" marker-end="url(#arr-green)"></path>
-                <path id="edge-g-cmp" class="svg-wire is-skipped" d="M 874 220 L 874 382 Q 874 398 858 398 L 746 398" marker-end="url(#arr-mute)"></path>
-                <path id="edge-tr-cmp" class="svg-wire is-amber" d="M 356 398 L 418 398" marker-end="url(#arr-amber)"></path>
+          <div class="track-canvas">
+            <div class="rail-map" id="track">
+              <svg id="flowSvg" class="rail-wide" viewBox="0 0 1160 408" role="group" aria-label="从左上角开始，沿弧形线路查看预测流程">
+                <g class="live">
+                  <g class="start-stop" data-start="stop">
+                    <rect class="hit" x="19" y="25" width="155" height="43"/>
+                    <path d="M158 46H182Q201 46 201 65V75Q201 94 220 94"/>
+                    <circle cx="158" cy="46" r="7"/><text x="137" y="52" text-anchor="end">Codex Stop</text>
+                  </g>
+                  <g class="start-link" data-start="link">
+                    <rect class="hit" x="12" y="120" width="162" height="43"/>
+                    <path d="M158 142H182Q201 142 201 123V113Q201 94 220 94"/>
+                    <circle cx="158" cy="142" r="7"/><text x="137" y="148" text-anchor="end">粘贴会话链接</text>
+                  </g>
+                  <path d="M220 94H266"/>
+                </g>
+                <g class="offline">
+                  <path d="M158 94H266"/><circle cx="158" cy="94" r="7"/>
+                  <text x="137" y="100" text-anchor="end">冻结快照</text>
+                </g>
+                <path d="M266 94H862A115 115 0 0 1 862 324H610"/>
+                <path class="arrow" d="M463 86L480 94 463 102Z"/>
+                <g data-node="trigger">
+                  <rect class="hit" x="248" y="41" width="166" height="103"/>
+                  <circle cx="266" cy="94" r="7"/>
+                  <text x="266" y="67" class="live">选定已完成回合</text>
+                  <text x="266" y="67" class="offline">恢复原始时点</text>
+                  <text x="266" y="130" class="muted">截止时间 T</text>
+                </g>
+                <g class="is-enh">
+                  <path d="M573 94C633 94 611 151 672 151H862A58 58 0 0 1 862 267H672C611 267 633 324 573 324" class="line-red"/>
+                  <circle cx="573" cy="94" r="5" class="solid"/>
+                  <g data-node="current">
+                    <rect class="hit" x="631" y="8" width="230" height="106"/>
+                    <rect class="hit" x="959" y="177" width="195" height="72"/>
+                    <circle cx="746" cy="94" r="7"/>
+                    <text class="blue-t live" x="746" y="33" text-anchor="middle">当前会话 · 最多 8 轮</text>
+                    <text class="blue-t offline" x="746" y="33" text-anchor="middle">快照里的对话</text>
+                    <text x="746" y="65" text-anchor="middle" class="muted">用户输入与最终回复</text>
+                    <circle cx="977" cy="209" r="7"/>
+                    <text x="999" y="202" class="blue-t">对话窗口</text>
+                    <text x="999" y="234" class="muted">约 12,000 字符</text>
+                  </g>
+                  <g data-node="history">
+                    <rect class="hit" x="686" y="173" width="252" height="77"/>
+                    <circle cx="920" cy="209" r="7" class="line-red"/>
+                    <text x="893" y="199" class="red-t live" text-anchor="end">更早会话 · 最多 5 例</text>
+                    <text x="893" y="199" class="red-t offline" text-anchor="end">重排原候选池</text>
+                    <text x="893" y="231" class="muted live" text-anchor="end">包含当时的真实下一句</text>
+                    <text x="893" y="231" class="muted offline" text-anchor="end">核对样例与入选顺序</text>
+                  </g>
+                  <path d="M610 324H446"/>
+                  <path class="arrow" d="M808 86L825 94 808 102Z M825 316L808 324 825 332Z"/>
+                  <path class="arrow red-a" d="M808 144L823 151 808 158Z M823 260L808 267 823 274Z"/>
+                </g>
+                <g class="is-nat">
+                  <g data-node="current">
+                    <rect class="hit" x="607" y="135" width="317" height="84"/>
+                    <rect class="hit" x="670" y="39" width="104" height="69"/>
+                    <rect class="hit" x="946" y="177" width="201" height="65"/>
+                    <rect class="hit" x="752" y="305" width="118" height="70"/>
+                    <circle cx="715" cy="94" r="7"/><text x="715" y="67" text-anchor="middle">用户输入</text>
+                    <circle cx="977" cy="209" r="7"/><text x="1000" y="215">助手公开进度</text>
+                    <circle cx="817" cy="324" r="7"/><text x="817" y="363" text-anchor="middle">最终回复</text>
+                    <text class="blue-t live" x="763" y="172" text-anchor="middle">只读当前会话</text>
+                    <text class="blue-t offline" x="763" y="172" text-anchor="middle">读取快照里的有序消息</text>
+                    <text x="763" y="205" text-anchor="middle" class="muted">按角色和顺序保留最多 64,000 字符</text>
+                  </g>
+                  <g data-node="history">
+                    <rect class="hit" x="627" y="220" width="273" height="31"/>
+                    <text x="763" y="243" text-anchor="middle" class="muted">跳过跨会话检索</text>
+                  </g>
+                  <path class="arrow" d="M816 86L833 94 816 102Z M728 316L711 324 728 332Z"/>
+                  <path class="fine" d="M610 324H446M573 318H458M573 330H458"/>
+                  <path class="guide" d="M599 285V307"/>
+                  <text x="599" y="271" text-anchor="middle" class="muted">追加预测指令</text>
+                </g>
+                <g data-node="pack">
+                  <rect class="hit" x="480" y="303" width="195" height="74"/>
+                  <circle cx="573" cy="324" r="8" class="solid"/>
+                  <text class="blue-t is-enh" x="573" y="363" text-anchor="middle">合为一条用户消息</text>
+                  <text class="blue-t is-nat" x="573" y="363" text-anchor="middle">有序角色消息数组</text>
+                </g>
+                <g data-node="truth">
+                  <rect class="hit" x="362" y="151" width="166" height="108"/>
+                  <path class="guide" d="M445 226V256"/>
+                  <path class="line-red" d="M432 256H458"/>
+                  <text x="445" y="177" text-anchor="middle" class="live">实际下一句</text>
+                  <text x="445" y="211" text-anchor="middle" class="live red-t">只在本机核对</text>
+                  <text x="445" y="177" text-anchor="middle" class="offline">原始输入与摘要</text>
+                  <text x="445" y="211" text-anchor="middle" class="offline red-t">无需实际下一句</text>
+                </g>
+                <path d="M445 324H36"/>
+                <g class="live">
+                  <path class="boundary" d="M272 202V396"/>
+                  <text x="252" y="234" class="red-t" text-anchor="end">模型端</text>
+                  <text x="292" y="234" class="muted">本机</text>
+                </g>
+                <g data-node="gate">
+                  <rect class="hit" x="201" y="296" width="157" height="59"/>
+                  <rect class="hit" x="390" y="268" width="110" height="72"/>
+                  <circle cx="445" cy="324" r="8" class="black-ring"/>
+                  <circle cx="445" cy="324" r="2.6" class="ink-dot"/>
+                  <text x="445" y="294" text-anchor="middle" class="live">输入快照</text>
+                  <text x="445" y="294" text-anchor="middle" class="offline">重算摘要</text>
+                  <rect x="210" y="299" width="124" height="50" class="gate-box"/>
+                  <text x="272" y="331" text-anchor="middle" class="stop-only red-t">用户授权</text>
+                  <text x="272" y="331" text-anchor="middle" class="link-only red-t">预览确认</text>
+                  <text x="272" y="331" text-anchor="middle" class="offline red-t">离线校验</text>
+                </g>
+                <path class="arrow" d="M196 316L179 324 196 332Z"/>
+                <g data-node="model">
+                  <rect class="hit live" x="84" y="270" width="111" height="79"/>
+                  <rect class="hit live" x="26" y="367" width="224" height="34"/>
+                  <rect class="hit offline" x="175" y="211" width="176" height="44"/>
+                  <g class="live">
+                    <path d="M145 324V365Q145 383 126 383H38" class="guide"/>
+                    <circle class="ink-dot" cx="145" cy="324" r="7"/>
+                    <text x="145" y="295" text-anchor="middle" class="stop-only">DeepSeek</text>
+                    <text x="145" y="295" text-anchor="middle" class="link-only">所选模型</text>
+                    <circle class="black-ring" cx="38" cy="383" r="5"/>
+                    <text x="157" y="386" class="muted">或返回空值</text>
+                  </g>
+                  <g class="offline">
+                    <text x="272" y="234" text-anchor="middle" class="red-t">回放不调用模型</text>
+                    <path d="M272 247V283" class="guide"/>
+                  </g>
+                </g>
+                <g data-node="compare">
+                  <rect class="hit" x="4" y="267" width="68" height="94"/>
+                  <path d="M36 310V338" class="line-red"/>
+                  <text x="10" y="295" class="live blue-t">建议</text>
+                  <text x="10" y="295" class="offline blue-t">核对结果</text>
+                  <text x="10" y="361" class="live red-t">不自动发送</text>
+                  <text x="10" y="364" class="offline muted">通过或记录差异</text>
+                </g>
+              </svg>
+              <svg class="rail-tall" viewBox="0 0 350 398" role="group" aria-label="从上向下沿曲线选择节点查看详情">
+              <g class="live">
+                <g data-start="stop" class="start-stop">
+                  <path d="M100 26H114Q127 26 127 40V50Q127 62 140 62"/>
+                  <circle cx="100" cy="26" r="5"/><text x="5" y="31">Codex Stop</text>
+                </g>
+                <g data-start="link" class="start-link">
+                  <path d="M100 98H114Q127 98 127 84V74Q127 62 140 62"/>
+                  <circle cx="100" cy="98" r="5"/><text x="5" y="103">粘贴会话链接</text>
+                </g>
               </g>
-
-              <!-- Animated Optical Pulses -->
-              <g id="svgPulses">
-                <path id="pulse-t-c" class="svg-pulse is-running" d="M 208 138 C 232 138, 230 86, 252 86"></path>
-                <path id="pulse-t-h" class="svg-pulse is-running" d="M 208 182 C 232 182, 230 232, 252 232"></path>
-                <path id="pulse-c-p" class="svg-pulse is-running" d="M 486 86 C 510 86, 508 138, 530 138"></path>
-                <path id="pulse-h-p" class="svg-pulse is-running" d="M 486 232 C 510 232, 508 182, 530 182"></path>
-                <path id="pulse-p-g" class="svg-pulse is-running" d="M 744 160 L 782 160"></path>
-                <path id="pulse-g-m" class="svg-pulse is-running" d="M 964 160 L 1000 160"></path>
-                <path id="pulse-m-cmp" class="svg-pulse is-running" d="M 1093 220 L 1093 256 Q 1093 272 1077 272 L 844 272 Q 828 272 828 288 L 828 382 Q 828 398 812 398 L 746 398"></path>
-                <path id="pulse-g-cmp" class="svg-pulse" d="M 874 220 L 874 382 Q 874 398 858 398 L 746 398"></path>
-                <path id="pulse-tr-cmp" class="svg-pulse is-amber-running" d="M 356 398 L 418 398"></path>
+              <g class="offline">
+                <path d="M100 62H140"/><circle cx="100" cy="62" r="5"/><text x="5" y="67">冻结快照</text>
               </g>
-
-              <!-- Isolation Barrier -->
-              <line class="svg-barrier-line" x1="16" y1="314" x2="1184" y2="314"></line>
-              <rect class="svg-pill-bg" x="16" y="301" width="340" height="26" rx="13"></rect>
-              <text class="svg-pill-text" x="186" y="318" text-anchor="middle">目标下一句只供核对，不进入本次请求</text>
-
-              <!-- Circuit Legends / Dynamic Status Chips -->
-              <rect class="svg-badge-bg" x="532" y="234" width="212" height="24" rx="12"></rect>
-              <text class="svg-badge-text" x="638" y="250" text-anchor="middle">不含私有指令 · 缓存 · 工具 · 推理</text>
-
-              <rect id="svg-hist-pill-bg" class="svg-badge-bg is-accent" x="312" y="148" width="116" height="22" rx="11"></rect>
-              <text id="svg-hist-pill-text" class="svg-badge-text is-accent" x="370" y="163" text-anchor="middle">跨会话启用</text>
-
-              <rect id="svg-gate-badge-bg" class="svg-badge-bg is-accent" x="939" y="72" width="88" height="22" rx="11"></rect>
-              <text id="svg-gate-badge-text" class="svg-badge-text is-accent" x="983" y="87" text-anchor="middle">授权后发送</text>
-
-              <rect id="svg-drop-badge-bg" class="svg-badge-bg" x="912" y="259" width="114" height="22" rx="11"></rect>
-              <text id="svg-drop-badge-text" class="svg-badge-text" x="969" y="274" text-anchor="middle">预测结果仅对照</text>
-
-              <!-- Interactive Nodes -->
-              <g class="svg-node is-active" data-node="trigger" tabindex="0" role="button" aria-label="节点 01 触发与锚定时点 T">
-                <rect class="node-bg" x="16" y="104" width="192" height="112" rx="12"></rect>
-                <circle class="node-dot" cx="192" cy="122" r="3.5"></circle>
-                <text id="svg-tag-trigger" class="node-code" x="32" y="126">01 / ANCHOR T</text>
-                <text id="svg-title-trigger" class="node-title" x="32" y="152">收到 Codex Stop</text>
-                <text id="svg-l1-trigger" class="node-line" x="32" y="176">去重并保存本地建议</text>
-                <text id="svg-l2-trigger" class="node-line" x="32" y="196">回合完成时刻记为 T</text>
+              <path d="M140 62H208A106 106 0 0 1 208 274H24"/>
+              <path class="arrow" d="M190 56L202 62 190 68Z M63 268L51 274 63 280Z"/>
+              <g data-node="trigger">
+                <circle cx="159" cy="62" r="5"/>
+                <text x="157" y="41" text-anchor="middle" class="live">选定回合</text>
+                <text x="157" y="41" text-anchor="middle" class="offline">原始时点 T</text>
               </g>
-
-              <g class="svg-node is-active" data-node="current" tabindex="0" role="button" aria-label="节点 02A 当前会话窗口">
-                <rect class="node-bg" x="254" y="32" width="232" height="108" rx="12"></rect>
-                <circle class="node-dot" cx="470" cy="50" r="3.5"></circle>
-                <text id="svg-tag-current" class="node-code" x="270" y="54">02A / SESSION</text>
-                <text id="svg-title-current" class="node-title" x="270" y="79">当前会话裁剪</text>
-                <text id="svg-l1-current" class="node-line" x="270" y="103">截至 T 最近最多 8 轮</text>
-                <text id="svg-l2-current" class="node-line" x="270" y="123">user 与最终回复约 12k 字符</text>
+              <g class="is-enh">
+                <path d="M169 62C199 62 177 106 208 106A62 62 0 0 1 208 230C177 230 199 274 169 274" class="line-red"/>
+                <g data-node="current">
+                  <circle cx="314" cy="168" r="5.5"/>
+                  <text x="319" y="26" text-anchor="end" class="blue-t live">当前会话</text>
+                  <text x="319" y="26" text-anchor="end" class="blue-t offline">已存对话</text>
+                  <text x="319" y="47" text-anchor="end">最多 8 轮</text>
+                </g>
+                <g data-node="history">
+                  <circle cx="270" cy="168" r="5.5" class="line-red"/>
+                  <text x="245" y="162" text-anchor="end" class="red-t live">更早会话</text>
+                  <text x="245" y="162" text-anchor="end" class="red-t offline">原候选池</text>
+                  <text x="245" y="184" text-anchor="end">最多 5 例</text>
+                </g>
               </g>
-
-              <g class="svg-node is-active" data-node="history" tabindex="0" role="button" aria-label="节点 02B 跨会话历史索引">
-                <rect class="node-bg" x="254" y="176" width="232" height="112" rx="12"></rect>
-                <circle class="node-dot" cx="470" cy="194" r="3.5"></circle>
-                <text id="svg-tag-history" class="node-code" x="270" y="198">02B / MEMORY</text>
-                <text id="svg-title-history" class="node-title" x="270" y="224">跨会话历史重排</text>
-                <text id="svg-l1-history" class="node-line" x="270" y="248">先筛选 T 前的合格样例</text>
-                <text id="svg-l2-history" class="node-line" x="270" y="268">TF-IDF 与重排，最多 5 例</text>
+              <g class="is-nat">
+                <g data-node="current">
+                  <text x="334" y="26" text-anchor="end" class="blue-t">仅当前会话</text>
+                  <text x="334" y="47" text-anchor="end">64,000 字符内</text>
+                  <circle cx="283" cy="93" r="5"/>
+                  <circle cx="314" cy="168" r="5"/>
+                  <circle cx="283" cy="243" r="5"/>
+                  <text x="267" y="120" text-anchor="end">用户输入</text>
+                  <text x="267" y="141" text-anchor="end">助手进度</text>
+                  <text x="267" y="162" text-anchor="end">最终回复</text>
+                  <text x="267" y="190" text-anchor="end" class="blue-t">追加预测指令</text>
+                </g>
+                <g data-node="history"><text x="267" y="218" text-anchor="end" class="muted">跳过历史检索</text></g>
               </g>
-
-              <g class="svg-node is-active is-selected" data-node="pack" tabindex="0" role="button" aria-label="节点 03 输入封装与摘要">
-                <rect class="node-bg" x="532" y="100" width="212" height="120" rx="12"></rect>
-                <circle class="node-dot" cx="728" cy="118" r="3.5"></circle>
-                <text id="svg-tag-pack" class="node-code" x="548" y="122">03 / PAYLOAD</text>
-                <text id="svg-title-pack" class="node-title" x="548" y="149">单条提示词封装</text>
-                <text id="svg-l1-pack" class="node-line" x="548" y="175">合并对话、样例与指令</text>
-                <text id="svg-l2-pack" class="node-line" x="548" y="196">单个 user 文本与 SHA-256</text>
+              <g data-node="pack">
+                <circle class="solid" cx="208" cy="274" r="6.5"/>
+                <text x="205" y="301" class="blue-t is-enh">一条用户消息</text>
+                <text x="205" y="301" class="blue-t is-nat">有序角色消息</text>
               </g>
-
-              <g class="svg-node is-active" data-node="gate" tabindex="0" role="button" aria-label="节点 04 执行闸门与校验">
-                <rect class="node-bg" x="784" y="100" width="180" height="120" rx="12"></rect>
-                <circle class="node-dot" cx="948" cy="118" r="3.5"></circle>
-                <text id="svg-tag-gate" class="node-code" x="800" y="122">04 / GATE</text>
-                <text id="svg-title-gate" class="node-title" x="800" y="149">保存快照与复查授权</text>
-                <text id="svg-l1-gate" class="node-line" x="800" y="175">保留原文和摘要</text>
-                <text id="svg-l2-gate" class="node-line" x="800" y="196">自动联网默认关闭</text>
+              <path d="M93 167V326" class="boundary live"/>
+              <g data-node="gate">
+                <circle cx="160" cy="274" r="5.5" class="black-ring"/>
+                <text x="155" y="251" text-anchor="middle" class="live">保存快照</text>
+                <text x="155" y="251" text-anchor="middle" class="offline">重算摘要</text>
+                <rect x="57" y="257" width="72" height="34" class="gate-box"/>
+                <text x="93" y="279" text-anchor="middle" class="red-t stop-only">授权调用</text>
+                <text x="93" y="279" text-anchor="middle" class="red-t link-only">预览确认</text>
+                <text x="93" y="279" text-anchor="middle" class="red-t offline">本机核验</text>
               </g>
-
-              <g class="svg-node is-active" data-node="model" tabindex="0" role="button" aria-label="节点 05 模型执行">
-                <rect class="node-bg" x="1002" y="100" width="182" height="120" rx="12"></rect>
-                <circle class="node-dot" cx="1168" cy="118" r="3.5"></circle>
-                <text id="svg-tag-model" class="node-code" x="1018" y="122">05 / MODEL</text>
-                <text id="svg-title-model" class="node-title" x="1018" y="149">异步模型预测</text>
-                <text id="svg-l1-model" class="node-line" x="1018" y="175">仅处理授权后的新回合</text>
-                <text id="svg-l2-model" class="node-line" x="1018" y="196">DeepSeek Flash high</text>
+              <g data-node="model">
+                <circle cx="24" cy="274" r="5" class="ink-dot live"/>
+                <text x="6" y="250" class="live">模型</text>
+                <text x="5" y="219" class="muted offline">不调用模型</text>
               </g>
-
-              <g class="svg-node is-amber" data-node="truth" tabindex="0" role="button" aria-label="隔离源 用户实际输入的下一句">
-                <rect class="node-bg" x="16" y="348" width="340" height="100" rx="12"></rect>
-                <circle class="node-dot" cx="340" cy="366" r="3.5"></circle>
-                <text id="svg-tag-truth" class="node-code" x="32" y="370">GT / ISOLATED</text>
-                <text id="svg-title-truth" class="node-title" x="32" y="394">用户实际输入的下一句</text>
-                <text id="svg-l1-truth" class="node-line" x="32" y="416">不放入本轮的模型输入</text>
-                <text id="svg-l2-truth" class="node-line" x="32" y="434">检查回合相邻后，在本地回填</text>
+              <g data-node="compare">
+                <path d="M24 280V320H72" class="live"/>
+                <path d="M72 313V327" class="line-red live"/>
+                <path d="M24 263V285" class="line-red offline"/>
+                <text x="37" y="308" class="live blue-t">建议</text>
+                <text x="5" y="305" class="offline blue-t">校验结果</text>
               </g>
-
-              <g class="svg-node is-active" data-node="compare" tabindex="0" role="button" aria-label="对照面板 本地对照与复核">
-                <rect class="node-bg" x="420" y="348" width="324" height="100" rx="12"></rect>
-                <circle class="node-dot" cx="728" cy="366" r="3.5"></circle>
-                <text id="svg-tag-compare" class="node-code" x="436" y="370">CMP / VERIFY</text>
-                <text id="svg-title-compare" class="node-title" x="436" y="394">本地对照与复用</text>
-                <text id="svg-l1-compare" class="node-line" x="436" y="416">预测候选与真实下一句独立并排比对</text>
-                <text id="svg-l2-compare" class="node-line" x="436" y="434">已保存输入支持跨模型手动复用</text>
-              </g>
-
-              <g class="svg-node is-neutral" data-node="claude" tabindex="0" role="button" aria-label="独立旁路 Claude Code Stop">
-                <rect class="node-bg" x="946" y="348" width="238" height="100" rx="12"></rect>
-                <circle class="node-dot" cx="1168" cy="366" r="3.5"></circle>
-                <text id="svg-tag-claude" class="node-code" x="962" y="370">ALT / CLAUDE CODE</text>
-                <text id="svg-title-claude" class="node-title" x="962" y="394">Claude Code Stop</text>
-                <text id="svg-l1-claude" class="node-line" x="962" y="416">运行独立本地路径</text>
-                <text id="svg-l2-claude" class="node-line" x="962" y="434">不读取 Codex 跨会话索引</text>
+              <g data-node="truth">
+                <path d="M160 281V345" class="guide"/>
+                <path d="M150 345H170" class="line-red"/>
+                <text x="175" y="376" text-anchor="middle" class="live">实际下一句只在本机核对</text>
+                <text x="175" y="376" text-anchor="middle" class="offline">对照原始输入，无需实际下一句</text>
               </g>
             </svg>
-          </div>
-
-          <!-- Mobile Dedicated Vertical Pipeline -->
-          <div class="flow-stage-mobile">
-            <div id="mobilePipeline" class="m-pipeline"></div>
-          </div>
-
-          <!-- Contextual Step Inspector -->
-          <div class="flow-inspector" aria-live="polite">
-            <div class="inspector-head">
-              <div class="inspector-title-wrap">
-                <span id="inspectorStep" class="inspector-step">03 / PAYLOAD</span>
-                <h2 id="inspectorTitle" class="inspector-title">单条提示词封装</h2>
-                <span id="inspectorState" class="inspector-state">当前通路生效</span>
-              </div>
-              <div class="inspector-nav">
-                <button type="button" id="inspectorPrev" class="inspector-nav-btn">上一节点</button>
-                <button type="button" id="inspectorNext" class="inspector-nav-btn">下一节点</button>
-              </div>
             </div>
-            <p id="inspectorSummary" class="inspector-summary"></p>
-            <div id="inspectorGrid" class="inspector-grid"></div>
           </div>
+
+          <div class="track-inspector">
+            <div class="flow-inspector" aria-live="polite">
+              <div class="inspector-head">
+                <div class="inspector-title-wrap">
+                  <span id="inspectorStep" class="inspector-step">03</span>
+                  <h2 id="inspectorTitle" class="inspector-title">合为一条用户消息</h2>
+                  <span id="inspectorState" class="inspector-state">Enhanced</span>
+                </div>
+                <div class="inspector-nav">
+                  <span class="inspector-tip">点选图中节点查看详情</span>
+                  <button type="button" id="inspectorPrev" class="inspector-nav-btn">上一节点</button>
+                  <button type="button" id="inspectorNext" class="inspector-nav-btn">下一节点</button>
+                </div>
+              </div>
+              <p id="inspectorSummary" class="inspector-summary"></p>
+              <div id="inspectorGrid" class="inspector-grid"></div>
+            </div>
+          </div>
+        </figure>
+
+        <div class="hero-colophon">
+          <span>macOS 14 及以上版本 · Apple 芯片 · 已通过 Apple 公证</span>
+          <span>Turncast 1.0.0 · 开源</span>
         </div>
       </div>
     </section>
 
-    <span id="pipeline"></span><section id="modes" class="section">
+    <span id="pipeline"></span>
+    <section id="modes" class="section">
       <div class="container">
         <div class="section-head">
-          <div>
-            <div class="section-tag">02 / ROUTES</div>
-            <h2 class="section-title">模型收到什么？</h2>
-          </div>
-          <p class="section-desc">同一轮对话，两种输入。点击图表放大查看。</p>
+          <h2 class="section-title">模型收到什么？</h2>
+          <p class="section-desc">同一轮对话，两种输入结构。点击图表可放大查看或下载 SVG。</p>
         </div>
 
         <div class="routes-grid">
           <article class="route-col is-enhanced">
-            <a class="diagram-link" data-plate="enhanced" href="diagrams/enhanced.svg" aria-label="放大查看Enhanced 输入结构"><img src="diagrams/enhanced.svg" alt="当前对话检索更早会话，有序样例、对话和指令合并为一条用户消息。" width="960" height="540" loading="lazy"></a>
+            <div class="route-col-head">
+              <h3 class="route-col-title">Enhanced</h3>
+              <span class="route-col-sub">跨会话相似样例 · 单条文本</span>
+            </div>
+            <a class="diagram-link" data-plate="enhanced" href="diagrams/enhanced.svg?v=folio1" aria-label="放大查看Enhanced 输入结构">
+              <img src="diagrams/enhanced.svg?v=folio1" alt="当前对话检索更早会话，有序样例、对话和指令合并为一条用户消息。" width="960" height="540" loading="lazy">
+            </a>
             <div class="route-body">
               <p class="route-lead">用其他会话里相似的问答和后续输入，帮助模型判断你的习惯。</p>
-              <details class="route-specs"><summary>输入字段与回放规则</summary>
+              <details class="route-specs">
+                <summary>输入字段与回放规则</summary>
                 <ul class="spec-list">
-                <li>
-                  <span class="spec-k">当前窗口</span>
-                  <span class="spec-v">截至 T 连续最近最多 8 轮用户与最终回复，约 12,000 字符</span>
-                </li>
-                <li>
-                  <span class="spec-k">历史样本</span>
-                  <span class="spec-v">其他会话相邻请求、回复与当时真实下一句，下一轮也须在 T 前完成</span>
-                </li>
-                <li>
-                  <span class="spec-k">检索重排</span>
-                  <span class="spec-v">先过滤再计算 TF-IDF，按主题、阶段、意图、项目重排，最多 5 个会话各 1 例</span>
-                </li>
-                <li>
-                  <span class="spec-k">发送形态</span>
-                  <span class="spec-v">对话、入选历史与预测指令合并为单个 user 文本</span>
-                </li>
-                <li>
-                  <span class="spec-k">冻结校验</span>
-                  <span class="spec-v">保存完整合格候选池供离线重排，核对排序顺序与提示词摘要</span>
-                </li>
-              </ul></details>
+                  <li>
+                    <span class="spec-k">当前窗口</span>
+                    <span class="spec-v">截至 T，取最近最多 8 轮的用户输入和最终回复，约 12,000 字符</span>
+                  </li>
+                  <li>
+                    <span class="spec-k">历史样本</span>
+                    <span class="spec-v">其他会话相邻请求、回复与当时真实下一句，下一轮也须在 T 前完成</span>
+                  </li>
+                  <li>
+                    <span class="spec-k">检索重排</span>
+                    <span class="spec-v">先过滤再计算 TF-IDF，按主题、阶段、意图、项目重排，最多 5 个会话各 1 例</span>
+                  </li>
+                  <li>
+                    <span class="spec-k">发送形态</span>
+                    <span class="spec-v">对话、入选历史与预测指令合并为单个 user 文本</span>
+                  </li>
+                  <li>
+                    <span class="spec-k">冻结校验</span>
+                    <span class="spec-v">保存符合条件的全部样例，离线重排后核对样例顺序和提示词摘要</span>
+                  </li>
+                </ul>
+              </details>
               <div class="route-actions">
                 <button type="button" class="route-jump" data-jump-route="enhanced">查看 Enhanced 数据流 ↑</button>
-                <a class="plate-save" data-plate="enhanced" href="diagrams/enhanced.svg" download="turncast-enhanced.svg">下载 SVG ↓</a>
+                <a class="plate-save" data-plate="enhanced" href="diagrams/enhanced.svg?v=folio1" download="turncast-enhanced.svg">下载 SVG ↓</a>
               </div>
             </div>
           </article>
 
           <article class="route-col is-native">
-            <a class="diagram-link" data-plate="native" href="diagrams/native.svg" aria-label="放大查看Native 输入结构"><img src="diagrams/native.svg" alt="用户消息、公开进度、最终回复逐条保留，最后追加预测指令。" width="960" height="540" loading="lazy"></a>
+            <div class="route-col-head">
+              <h3 class="route-col-title">Native</h3>
+              <span class="route-col-sub">仅当前会话 · 有序角色数组</span>
+            </div>
+            <a class="diagram-link" data-plate="native" href="diagrams/native.svg?v=folio1" aria-label="放大查看Native 输入结构">
+              <img src="diagrams/native.svg?v=folio1" alt="用户消息、公开进度、最终回复逐条保留，最后追加预测指令。" width="960" height="540" loading="lazy">
+            </a>
             <div class="route-body">
               <p class="route-lead">按原顺序重建当前会话的可见消息，无法还原 Codex 的服务端缓存。</p>
-              <details class="route-specs"><summary>输入字段与回放规则</summary>
+              <details class="route-specs">
+                <summary>输入字段与回放规则</summary>
                 <ul class="spec-list">
-                <li>
-                  <span class="spec-k">当前窗口</span>
-                  <span class="spec-v">按事件顺序重建可见 user、assistant 公开进度与最终回复</span>
-                </li>
-                <li>
-                  <span class="spec-k">字符上限</span>
-                  <span class="spec-v">单条约 12,000 字符，整个对话窗口上限 64,000 字符</span>
-                </li>
-                <li>
-                  <span class="spec-k">历史样本</span>
-                  <span class="spec-v">不检索其他会话，也不保存候选池</span>
-                </li>
-                <li>
-                  <span class="spec-k">发送形态</span>
-                  <span class="spec-v">末尾附加一条 user 预测指令，以多条角色消息数组发送</span>
-                </li>
-                <li>
-                  <span class="spec-k">冻结校验</span>
-                  <span class="spec-v">直接核对冻结的有序消息数组及 SHA-256 摘要，无需候选池</span>
-                </li>
-              </ul></details>
+                  <li>
+                    <span class="spec-k">当前窗口</span>
+                    <span class="spec-v">按事件顺序重建可见 user、assistant 公开进度与最终回复</span>
+                  </li>
+                  <li>
+                    <span class="spec-k">字符上限</span>
+                    <span class="spec-v">单条约 12,000 字符，整个对话窗口上限 64,000 字符</span>
+                  </li>
+                  <li>
+                    <span class="spec-k">历史样本</span>
+                    <span class="spec-v">不检索其他会话，也不保存候选池</span>
+                  </li>
+                  <li>
+                    <span class="spec-k">发送形态</span>
+                    <span class="spec-v">末尾附加一条 user 预测指令，以多条角色消息数组发送</span>
+                  </li>
+                  <li>
+                    <span class="spec-k">冻结校验</span>
+                    <span class="spec-v">直接核对冻结的有序消息数组及 SHA-256 摘要，无需候选池</span>
+                  </li>
+                </ul>
+              </details>
               <div class="route-actions">
                 <button type="button" class="route-jump" data-jump-route="native">查看 Native 数据流 ↑</button>
-                <a class="plate-save" data-plate="native" href="diagrams/native.svg" download="turncast-native.svg">下载 SVG ↓</a>
+                <a class="plate-save" data-plate="native" href="diagrams/native.svg?v=folio1" download="turncast-native.svg">下载 SVG ↓</a>
               </div>
             </div>
           </article>
@@ -392,71 +448,92 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td>Codex Stop</td><td>按会话和回合去重，先存本地建议</td><td>默认关闭。授权后只处理新回合</td><td>检查相邻回合后回填</td><td>保存输入快照与预测</td></tr>
-                  <tr><td>粘贴链接</td><td>选择一个已完成的回合与预测路线</td><td>预览后手动确认发送</td><td>按需读取下一轮</td><td>同一轮的两种模式分开保存</td></tr>
-                  <tr><td>冻结回放</td><td>从快照恢复当时的输入</td><td>离线，不调用模型</td><td>无需真实下一句</td><td>校验内容、顺序和摘要</td></tr>
+                  <tr>
+                    <td>Codex Stop</td>
+                    <td>按会话和回合去重，先存本地建议</td>
+                    <td>默认关闭。授权后只处理新回合</td>
+                    <td>检查相邻回合后回填</td>
+                    <td>保存输入快照与预测</td>
+                  </tr>
+                  <tr>
+                    <td>粘贴链接</td>
+                    <td>选择一个已完成的回合与预测路线</td>
+                    <td>预览后手动确认发送</td>
+                    <td>按需读取下一轮</td>
+                    <td>同一轮的两种模式分开保存</td>
+                  </tr>
+                  <tr>
+                    <td>冻结回放</td>
+                    <td>从快照恢复当时的输入</td>
+                    <td>离线，不调用模型</td>
+                    <td>无需真实下一句</td>
+                    <td>校验内容、顺序和摘要</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
             <div class="shared-exclusions">
-              <span class="ex-chip">不含 Codex 私有指令</span>
-              <span class="ex-chip">不含响应缓存</span>
-              <span class="ex-chip">不含工具调用明细</span>
-              <span class="ex-chip">不含模型推理过程</span>
-              <span class="ex-chip">跨模型复用不自动执行</span>
-              <span class="ex-chip">Claude Code Stop 独立本地路径且不用 Codex 索引</span>
+              <span class="ex-item">不含 Codex 私有指令</span>
+              <span class="ex-item">不含响应缓存</span>
+              <span class="ex-item">不含工具调用明细</span>
+              <span class="ex-item">不含模型推理过程</span>
+              <span class="ex-item">跨模型复用不自动执行</span>
+              <span class="ex-item">Claude Code Stop 不读写 Codex 索引</span>
             </div>
           </div>
         </details>
-        <details class="architecture" id="architecture" open><summary>完整架构图 <span>从 Stop、会话链接到模型返回与本地回放</span></summary><a class="diagram-link" data-plate="architecture" href="diagrams/architecture.svg" aria-label="放大查看预测与复现架构"><img src="diagrams/architecture.svg" alt="两条路线共用预测时点。授权后才请求模型，用户实际输入只在本地参与对照。" width="1440" height="760" loading="lazy"></a><a class="plate-save" data-plate="architecture" href="diagrams/architecture.svg" download="turncast-architecture.svg">下载 SVG ↓</a></details>
+
+        <details class="architecture" id="architecture" open>
+          <summary>完整架构图 <span>从 Stop、会话链接到模型返回与本地回放</span></summary>
+          <a class="diagram-link" data-plate="architecture" href="diagrams/architecture.svg?v=folio1" aria-label="放大查看预测与复现架构">
+            <img src="diagrams/architecture.svg?v=folio1" alt="两条路线共用预测时点。授权后才请求模型，用户实际输入只在本地参与对照。" width="1440" height="760" loading="lazy">
+          </a>
+          <div class="architecture-foot">
+            <span>两条路线共用预测时点，授权后才请求模型，实际下一句仅在本机核对。</span>
+            <a class="plate-save" data-plate="architecture" href="diagrams/architecture.svg?v=folio1" download="turncast-architecture.svg">下载 SVG ↓</a>
+          </div>
+        </details>
       </div>
     </section>
 
     <section id="evolution" class="section">
       <div class="container">
         <div class="section-head">
-          <div>
-            <div class="section-tag">03 / EVOLUTION</div>
-            <h2 class="section-title">实现演进</h2>
-          </div>
+          <h2 class="section-title">实现演进</h2>
           <p class="section-desc">从记录一次 Stop 到离线核对输入。</p>
         </div>
 
-        <div class="evo-grid">
-          <div class="evo-step">
-            <div class="evo-num">STAGE 01</div>
+        <ol class="evo-grid">
+          <li class="evo-step">
+            <span class="evo-num">一</span>
             <h3 class="evo-title">先记下这一轮</h3>
             <p class="evo-desc">按会话和回合去重。先存本地建议，后台再处理已授权的预测。</p>
-          </div>
-          <div class="evo-step">
-            <div class="evo-num">STAGE 02</div>
+          </li>
+          <li class="evo-step">
+            <span class="evo-num">二</span>
             <h3 class="evo-title">固定预测时点</h3>
             <p class="evo-desc">Stop 和会话链接都读到选定回合结束。缺少这轮记录就停止。</p>
-          </div>
-          <div class="evo-step">
-            <div class="evo-num">STAGE 03</div>
+          </li>
+          <li class="evo-step">
+            <span class="evo-num">三</span>
             <h3 class="evo-title">加入历史样例</h3>
             <p class="evo-desc">先排除当时还看不到的对话，再从不同会话中选取相似样例。</p>
-          </div>
-          <div class="evo-step">
-            <div class="evo-num">STAGE 04</div>
+          </li>
+          <li class="evo-step">
+            <span class="evo-num">四</span>
             <h3 class="evo-title">对照两种输入</h3>
             <p class="evo-desc">加入 Native 后，可以比较两种消息结构，并分别从快照校验。</p>
-          </div>
-        </div>
+          </li>
+        </ol>
       </div>
     </section>
 
     <section id="demo" class="section">
       <div class="container">
         <div class="section-head">
-          <div>
-            <div class="section-tag">04 / OFFLINE LAB</div>
-            <h2 class="section-title">用同一段对话演练</h2>
-          </div>
+          <h2 class="section-title">用同一段对话演练</h2>
           <p class="section-desc">两组虚构对话，输入由客户端代码生成。候选句为演示文本，不调用模型。</p>
         </div>
-
         <div class="demo-shell">
           <div class="demo-bar">
             <div class="control-group">
@@ -579,41 +656,35 @@
       </div>
     </section>
 
-    <span id="boundaries"></span><section id="privacy" class="section">
+    <span id="boundaries"></span>
+    <section id="privacy" class="section">
       <div class="container">
         <div class="section-head">
-          <div>
-            <div class="section-tag">05 / REPRODUCIBILITY & PRIVACY</div>
-            <h2 class="section-title">输入复现与隐私边界</h2>
-          </div>
+          <h2 class="section-title">输入复现与隐私边界</h2>
           <p class="section-desc">记录和输入快照以明文保存在本机。</p>
         </div>
 
         <div class="privacy-grid">
-          <div class="privacy-item">
-            <div class="privacy-k">NETWORK GATE</div>
+          <article class="privacy-item">
             <h3 class="privacy-title">联网前需要授权</h3>
             <p class="privacy-desc">自动预测默认关闭。开启后，仅对新回合调用 DeepSeek。链接预测需预览并确认，调用可能产生费用。</p>
-          </div>
-          <div class="privacy-item">
-            <div class="privacy-k">REDACTION BOUNDARY</div>
+          </article>
+          <article class="privacy-item">
             <h3 class="privacy-title">只读取可见文本</h3>
             <p class="privacy-desc">排除私有指令、响应缓存、工具事件与推理记录。历史样例可能跨项目，敏感内容请先检查。</p>
-          </div>
-          <div class="privacy-item">
-            <div class="privacy-k">GROUND TRUTH ISOLATION</div>
+          </article>
+          <article class="privacy-item">
             <h3 class="privacy-title">下一句只用于核对</h3>
             <p class="privacy-desc">Stop 只回填相邻回合的输入。链接预测可按需查看下一句，目标答案不进入本轮请求。</p>
-          </div>
-          <div class="privacy-item">
-            <div class="privacy-k">FROZEN REPLAY & REUSE</div>
+          </article>
+          <article class="privacy-item">
             <h3 class="privacy-title">离线复现输入</h3>
             <p class="privacy-desc">Enhanced 复算历史排序，Native 核对消息顺序。换模型时可手动复用已保存的输入，结果仍可能不同。</p>
-          </div>
+          </article>
         </div>
 
         <div class="claude-strip">
-          <span><strong>独立旁路声明</strong> · Claude Code Stop 运行独立本地路径，不读写也不共享 Codex 跨会话索引。</span>
+          <span><strong>Claude Code Stop</strong> 在本机独立处理，不读写 Codex 会话索引。</span>
           <span>离线校验依据原文 SHA-256</span>
         </div>
       </div>
@@ -623,33 +694,28 @@
       <div class="container">
         <div class="source-panel">
           <div>
-            <div class="section-tag">06 / RELEASE & SOURCE</div>
             <h2 class="source-title">安装 Turncast 1.0.0</h2>
-            <p class="source-meta">适用于 Apple 芯片和 macOS 14 及以上版本。解压后将 Turncast 拖入「应用程序」。</p>
+            <p class="source-meta">适用于 Apple 芯片和 macOS 14 及以上版本，安装包已通过 Apple 公证，可用 SHA-256 校验。解压后将 Turncast 拖入「应用程序」。</p>
             <div class="source-actions">
-              <a class="btn-primary" href="https://github.com/robinfai/turncast/releases/download/v1.0.0/Turncast-1.0.0-3-arm64.zip">
-                <span>下载 macOS 版 ZIP</span>
-              </a>
-              <a class="btn-ghost" href="https://github.com/robinfai/turncast/releases/download/v1.0.0/SHA256SUMS.txt">
-                <span>SHA-256 校验文件</span>
-              </a>
+              <a class="btn-primary" href="https://github.com/robinfai/turncast/releases/download/v1.0.0/Turncast-1.0.0-3-arm64.zip" target="_blank" rel="noopener noreferrer">下载 macOS 版 ZIP</a>
+              <a class="btn-ghost" href="https://github.com/robinfai/turncast/releases/download/v1.0.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA-256 校验文件</a>
             </div>
           </div>
 
           <div class="source-links">
-            <a class="source-link-card" href="https://github.com/robinfai/turncast">
+            <a class="source-link-row" href="https://github.com/robinfai/turncast" target="_blank" rel="noopener noreferrer">
               <span class="source-link-title">GitHub 源码仓库</span>
               <span class="source-link-sub">github.com/robinfai/turncast</span>
             </a>
-            <a class="source-link-card" href="https://github.com/robinfai/turncast/releases/tag/v1.0.0">
+            <a class="source-link-row" href="https://github.com/robinfai/turncast/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">
               <span class="source-link-title">v1.0.0 发行说明</span>
               <span class="source-link-sub">变更记录与公证信息</span>
             </a>
-            <a class="source-link-card" href="https://github.com/robinfai/turncast/blob/main/docs/architecture.md">
+            <a class="source-link-row" href="https://github.com/robinfai/turncast/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">
               <span class="source-link-title">架构与回放说明</span>
               <span class="source-link-sub">docs/architecture.md</span>
             </a>
-            <a class="source-link-card" href="https://github.com/robinfai/turncast/issues">
+            <a class="source-link-row" href="https://github.com/robinfai/turncast/issues" target="_blank" rel="noopener noreferrer">
               <span class="source-link-title">问题反馈与讨论</span>
               <span class="source-link-sub">GitHub Issues</span>
             </a>
@@ -659,9 +725,14 @@
         <footer class="footer">
           <div class="footer-inner">
             <span class="footer-brand">
-              <img src="icon.png" alt="Turncast 图标" width="20" height="20">
+              <img src="icon.png" alt="Turncast 图标" width="18" height="18">
               <span>Turncast v1.0.0 · macOS</span>
             </span>
+            <div class="footer-links">
+              <a href="https://github.com/robinfai/turncast/releases/download/v1.0.0/Turncast-1.0.0-3-arm64.zip" target="_blank" rel="noopener noreferrer">下载 Mac 版</a>
+              <a href="https://github.com/robinfai/turncast" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="https://github.com/robinfai/turncast/releases/download/v1.0.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA-256</a>
+            </div>
             <span>演练仅使用虚构数据</span>
           </div>
         </footer>
@@ -676,6 +747,6 @@
     <div class="plate-scroll"><img alt=""></div>
   </dialog>
   <script src="cases.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=folio1"></script>
 </body>
 </html>
