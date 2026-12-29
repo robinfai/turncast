@@ -1,0 +1,21 @@
+name: turncast
+description: "Session-aware next input predictions for coding agents"
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  lucide_icons_flutter: ^4.0.2
+  crypto: ^3.0.6
+  ffi: ^2.1.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/cursor.png

@@ -1,0 +1,3 @@
+PRODUCT_NAME = Turncast
+PRODUCT_BUNDLE_IDENTIFIER = dev.turncast.app
+PRODUCT_COPYRIGHT = Copyright © 2026 Turncast.
