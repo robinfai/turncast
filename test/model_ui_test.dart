@@ -37,6 +37,7 @@ void main() {
                 config,
                 key,
                 prompt, {
+                nativeMode = false,
                 timeout = const Duration(seconds: 60),
               }) async {
                 expect(config.wire, Wire.chat);

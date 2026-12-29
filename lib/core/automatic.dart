@@ -2,6 +2,7 @@ import 'dart:io';
 import 'registry.dart';
 import 'forecast.dart';
 import 'history.dart';
+import 'mode.dart';
 import 'dynamic.dart';
 import '../remote.dart'
     show ModelFailure, ModelRequester, requestPrediction, requestMetadata;
@@ -20,6 +21,7 @@ bool _permitted(Json doc, Json row) {
   final since = s['deepSeekSince'];
   return since is int &&
       since == row['consent'] &&
+      PredictionMode.of(s) == PredictionMode.of(row) &&
       row['time'] > since &&
       s['installed'] == true &&
       s['paused'] != true &&
@@ -40,7 +42,9 @@ void adoptForecast(
   row['localSuggestion'] ??= row['suggestion'];
   row['localEngine'] ??= row['engine'];
   row['suggestion'] = suggestion;
-  row['engine'] = '动态记忆 · ${model.provider.label}';
+  row['engine'] = isNative(row)
+      ? 'Native · ${model.provider.label}'
+      : '动态记忆 · ${model.provider.label}';
   row['primaryModel'] = {
     ...requestMetadata(model, row['inputHash']),
     'model': model.model,
@@ -51,8 +55,9 @@ void adoptForecast(
     'elapsedMs': elapsed,
     'automatic': automatic,
   };
-  row['reason'] =
-      '${model.model} · ${row["examples"].length} 个历史场景 · $elapsed ms${automatic ? " · 自动预测" : ""}';
+  row['reason'] = isNative(row)
+      ? '${model.model} · ${row["conversation"].length} 条有序消息 · $elapsed ms'
+      : '${model.model} · ${row["examples"].length} 个历史场景 · $elapsed ms${automatic ? " · 自动预测" : ""}';
   row.remove('review');
   row.remove('preference');
   row.remove('jobError');
@@ -151,6 +156,7 @@ Future<void> processStop(AutoJob job, ModelRequester requester) async {
       automaticApi,
       job.key,
       prompt,
+      nativeMode: isNative(context),
       timeout: const Duration(seconds: 100),
     );
     mutate((r, doc) {

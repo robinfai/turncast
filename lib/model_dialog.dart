@@ -34,12 +34,13 @@ class ModelDialog extends StatefulWidget {
     this.prompt,
     this.primary = false,
     this.automatic = false,
+    this.nativeMode = false,
     this.requester = requestPrediction,
   });
   final ModelSettings settings;
   final ModelAccess access;
   final String? prompt;
-  final bool primary, automatic;
+  final bool primary, automatic, nativeMode;
   final ModelRequester requester;
   @override
   State<ModelDialog> createState() => _ModelDialogState();
@@ -273,7 +274,11 @@ class _ModelDialogState extends State<ModelDialog> with Components {
                   Icon(LucideIcons.slidersHorizontal, size: 17, color: accent),
                   h10,
                   tx(
-                    sending ? (widget.primary ? '确认动态预测' : '确认模型对比') : '模型设置',
+                    sending
+                        ? (widget.primary
+                              ? (widget.nativeMode ? '确认 Native 预测' : '确认动态预测')
+                              : '确认模型对比')
+                        : '模型设置',
                     size: 16,
                     weight: 7,
                   ),
@@ -364,7 +369,13 @@ class _ModelDialogState extends State<ModelDialog> with Components {
                     ),
                     v12,
                     if (sending) ...[
-                      tx('将发送的完整提示词', size: 12, weight: 6),
+                      tx(
+                        widget.nativeMode
+                            ? 'Native · 按顺序逐条发送以下角色与正文'
+                            : '将发送的完整提示词',
+                        size: 12,
+                        weight: 6,
+                      ),
                       v6,
                       Container(
                         height: MediaQuery.sizeOf(context).height < 680

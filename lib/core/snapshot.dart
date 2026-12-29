@@ -1,11 +1,23 @@
 import 'dart:convert';
 import 'dynamic.dart';
 import 'registry.dart';
+import 'mode.dart';
 
 // Private local data. A snapshot contains only candidates which survived
 // the time, exclusion and content filters, before IDF and ranking.
 Json freezeInput(Json input, List<Json> eligible, String project) {
   final prompt = predictionPrompt(input);
+  if (isNative(input)) {
+    return {
+      'inputHash': fingerprint(prompt),
+      'snapshot': {
+        'version': 1,
+        'mode': 'native',
+        'prompt': prompt,
+        'dataHash': fingerprint(jsonEncode(conversationOf(input))),
+      },
+    };
+  }
   final candidates = {
     for (final item in eligible) fingerprint(jsonEncode(item)): item,
   };
@@ -53,6 +65,19 @@ void compactSnapshots(Json doc) {
 String savedPrompt(Json row) {
   final snapshot = row['snapshot'] as Json?;
   final text = snapshot == null ? predictionPrompt(row) : snapshot['prompt'];
+  if (isNative(row) || snapshot?['mode'] == 'native') {
+    if (!isNative(row) ||
+        snapshot?['mode'] != 'native' ||
+        snapshot?['version'] != 1 ||
+        text is! String ||
+        fingerprint(text) != row['inputHash'] ||
+        fingerprint(jsonEncode(conversationOf(row))) != snapshot?['dataHash'] ||
+        predictionPrompt(row) != text ||
+        (row['examples'] as List).isNotEmpty) {
+      throw const FormatException('Native 消息快照校验失败，请重新生成。');
+    }
+    return text;
+  }
   if (text is! String ||
       fingerprint(text) != row['inputHash'] ||
       (snapshot != null &&
@@ -72,6 +97,8 @@ void archiveForecast(Json row) {
         'session',
         'turn',
         'cutoff',
+        'mode',
+        'trimmed',
         'conversation',
         'examples',
         'inputHash',
@@ -103,6 +130,7 @@ void archiveForecast(Json row) {
 // Pure replay: no transcripts, network, current index or true next message.
 String replaySnapshot(Json row, Json catalog) {
   final text = savedPrompt(row);
+  if (isNative(row)) return text;
   final s = row['snapshot'] as Json?;
   if (s == null || s['version'] != 1 || s['retriever'] != 2) {
     throw const FormatException('缺少可回放的检索快照');

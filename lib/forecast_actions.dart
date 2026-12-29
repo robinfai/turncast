@@ -3,16 +3,22 @@ part of 'main.dart';
 extension _ForecastActions on _DashboardState {
   bool get autoCodex => flags(Agent.codex)['deepSeekSince'] != null;
 
-  Future<void> setAutoCodex(bool value) async {
+  PredictionMode get codexMode => PredictionMode.of(flags(Agent.codex));
+
+  Future<void> setAutoCodex(bool value, {PredictionMode? mode}) async {
+    final selected = mode ?? codexMode;
+    final scope = selected == PredictionMode.native
+        ? '仅发送当前会话最多 64,000 字符的可见对话，包括助手进度。不会跨会话检索。'
+        : '发送最近最多 8 轮可见文本与最多 5 个历史样例，含当时的真实下一句。';
     if (value &&
         !await confirm(
           '允许 Codex 自动预测？',
-          '仅限启用后的新回合。Turncast 会将最多 8 轮可见文本与最多 5 个历史样例（含当时的真实下一句）发送至 api.deepseek.com。完整提示词与筛选后的候选片段以明文保存在本机，供回放核对。使用 deepseek-flash，可能产生费用。不会执行建议。',
+          '${selected.label} 仅限启用后的新回合。$scope 通过 api.deepseek.com 的 deepseek-flash 预测，可能产生费用。输入和可用的历史候选以明文保存在本机。不会执行建议。',
           '开启自动预测',
         )) {
       return;
     }
-    await change(() => store.setAutomatic(value));
+    await change(() => store.setAutomatic(value, mode: selected));
   }
 
   Future<void> updateIndex() async {
@@ -121,13 +127,18 @@ extension _ForecastActions on _DashboardState {
       }
       if (!mounted) return;
       final prompt = savedPrompt(prepared);
-      final choice = await modelDialog(prompt: prompt, primary: !comparison);
+      final choice = await modelDialog(
+        prompt: prompt,
+        primary: !comparison,
+        nativeMode: isNative(prepared),
+      );
       if (choice == null || !mounted) return;
       final watch = Stopwatch()..start();
       final reply = await widget.requester(
         choice.config,
         choice.key,
         prompt,
+        nativeMode: isNative(prepared),
         timeout: const Duration(seconds: 100),
       );
       if (!mounted) return;
@@ -142,6 +153,8 @@ extension _ForecastActions on _DashboardState {
           }
           archiveForecast(target);
           for (final field in [
+            'mode',
+            'trimmed',
             'conversation',
             'prior',
             'prompt',

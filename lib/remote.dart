@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'core/registry.dart';
 import 'model_config.dart';
-import 'core/dynamic.dart' show fingerprint;
+import 'core/dynamic.dart' show fingerprint, taskInstruction;
 
 export 'core/dynamic.dart' show taskInstruction, remoteData, predictionPrompt;
 
@@ -16,10 +16,30 @@ class ModelFailure implements Exception {
   String toString() => message;
 }
 
-Json requestBody(ModelConfig c, String prompt) {
-  final messages = [
-    {'role': 'user', 'content': prompt},
-  ];
+List<Json> nativeMessages(String prompt) {
+  final items = (jsonDecode(prompt) as List).cast<Json>();
+  if (items.length < 3 ||
+      items.last['role'] != 'user' ||
+      items.last['content'] != taskInstruction ||
+      items[items.length - 2]['role'] != 'assistant' ||
+      items.any(
+        (m) =>
+            m.length != 2 ||
+            !const {'user', 'assistant'}.contains(m['role']) ||
+            m['content'] is! String ||
+            (m['content'] as String).trim().isEmpty,
+      )) {
+    throw const FormatException('无效的 Native 角色或指令');
+  }
+  return items;
+}
+
+Json requestBody(ModelConfig c, String prompt, {bool nativeMode = false}) {
+  final messages = nativeMode
+      ? nativeMessages(prompt)
+      : <Json>[
+          {'role': 'user', 'content': prompt},
+        ];
   return switch (c.wire) {
     Wire.responses => {
       'model': c.model,
@@ -28,13 +48,16 @@ Json requestBody(ModelConfig c, String prompt) {
       if (c.provider == Provider.deepseek) 'reasoning': {'effort': 'high'},
       if (c.provider == Provider.openai) 'store': false,
       'input': [
-        {
-          'role': 'user',
-          'type': 'message',
-          'content': [
-            {'type': 'input_text', 'text': prompt},
-          ],
-        },
+        for (final m in messages)
+          {
+            'role': m['role'],
+            'type': 'message',
+            'content': m['role'] == 'assistant'
+                ? m['content']
+                : [
+                    {'type': 'input_text', 'text': m['content']},
+                  ],
+          },
       ],
     },
     Wire.chat => {'model': c.model, 'messages': messages, 'stream': false},
@@ -46,12 +69,13 @@ Json requestBody(ModelConfig c, String prompt) {
     },
     Wire.gemini => {
       'contents': [
-        {
-          'role': 'user',
-          'parts': [
-            {'text': prompt},
-          ],
-        },
+        for (final m in messages)
+          {
+            'role': m['role'] == 'assistant' ? 'model' : 'user',
+            'parts': [
+              {'text': m['content']},
+            ],
+          },
       ],
     },
     Wire.ollama => {'model': c.model, 'messages': messages, 'stream': false},
@@ -165,6 +189,7 @@ typedef ModelRequester =
       String key,
       String prompt, {
       Duration timeout,
+      bool nativeMode,
     });
 
 /// null means the model deliberately withheld a suggestion. Permit the
@@ -201,6 +226,8 @@ Future<String> requestPrediction(
   String secret,
   String prompt, {
   Duration timeout = const Duration(seconds: 60),
+  bool nativeMode = false,
+  void Function(Json usage)? onUsage,
 }) async {
   final target = config.endpoint;
   final key = secret.trim();
@@ -226,7 +253,11 @@ Future<String> requestPrediction(
           req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $key');
       }
     }
-    req.add(utf8.encode(jsonEncode(requestBody(config, prompt))));
+    req.add(
+      utf8.encode(
+        jsonEncode(requestBody(config, prompt, nativeMode: nativeMode)),
+      ),
+    );
     final res = await req.close();
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ModelFailure(
@@ -243,6 +274,17 @@ Future<String> requestPrediction(
     final body = jsonDecode(utf8.decode(bytes));
     if (body is! Json) throw const ModelFailure('响应格式不匹配，请检查 API 地址和协议');
     final reply = parsePrediction(config.wire, body);
+    if (onUsage != null) {
+      final usage = body['usage'];
+      onUsage({
+        'model': body['model'],
+        if (usage is Json) ...{
+          'inputTokens': usage['input_tokens'],
+          'outputTokens': usage['output_tokens'],
+          'cachedTokens': usage['input_tokens_details']?['cached_tokens'],
+        },
+      });
+    }
     if (key.length >= 6 && reply.contains(key)) {
       throw const ModelFailure('返回内容异常，已丢弃');
     }

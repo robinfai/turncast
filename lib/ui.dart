@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'core/registry.dart';
+import 'core/mode.dart';
 export 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const brand = Color(0xff404de0);
@@ -117,6 +118,39 @@ mixin Components {
         : null,
   );
   Widget rule() => Divider(height: 1, thickness: 1, color: edge);
+  Widget modePicker(
+    PredictionMode current,
+    ValueChanged<PredictionMode> onChanged,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Wrap(
+        spacing: 14,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          tx('预测模式', size: 13, weight: 6),
+          SegmentedButton<PredictionMode>(
+            segments: [
+              for (final mode in PredictionMode.values)
+                ButtonSegment(value: mode, label: Text(mode.label)),
+            ],
+            style: SegmentedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              textStyle: style(12, weight: 6),
+            ),
+            selected: {current},
+            onSelectionChanged: (v) {
+              if (v.single != current) onChanged(v.single);
+            },
+          ),
+        ],
+      ),
+      v6,
+      tx(current.description, size: 12, color: muted),
+    ],
+  );
+
   Widget btn(
     String title,
     IconData icon,

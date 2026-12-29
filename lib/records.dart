@@ -197,7 +197,9 @@ extension _Records on _DashboardState {
                     children: [
                       Expanded(
                         child: tx(
-                          shortId(r['session']),
+                          isNative(r)
+                              ? 'Native · ${shortId(r["session"])}'
+                              : shortId(r['session']),
                           color: muted,
                           mono: true,
                           size: 11,
@@ -339,7 +341,9 @@ extension _Records on _DashboardState {
                                     _Tab.meta => 'JSON',
                                     _Tab.cloud => '已对比',
                                     _Tab.context =>
-                                      '${r["prior"].length + 1} 轮',
+                                      isNative(r) && r['conversation'] != null
+                                          ? '${r["conversation"].length} 条'
+                                          : '${r["prior"].length + 1} 轮',
                                   },
                                   size: 10,
                                   color: item == tab ? accent : muted,
@@ -423,7 +427,15 @@ extension _Records on _DashboardState {
                       ],
                     ),
                     badge(r['engine'], color: muted, bg: plain),
-                    if (r['prior'] != null)
+                    if (r['agent'] == 'codex')
+                      badge(PredictionMode.of(r).label, color: accent),
+                    if (isNative(r) && r['conversation'] != null)
+                      tx(
+                        '有序消息 ${r["conversation"].length} 条',
+                        size: 11,
+                        color: faint,
+                      )
+                    else if (r['prior'] != null)
                       tx(
                         '上下文 ${r["prior"].length + 1} 轮',
                         size: 11,
@@ -483,7 +495,11 @@ extension _Records on _DashboardState {
                       ),
                       if (r['primaryModel'] == null)
                         btn(
-                          working ? '预测中…' : '动态预测',
+                          working
+                              ? '预测中…'
+                              : isNative(r)
+                              ? 'Native 预测'
+                              : '动态预测',
                           LucideIcons.sparkles,
                           working ? null : () => runForecast(r),
                         ),
@@ -744,7 +760,21 @@ extension _Records on _DashboardState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (prev.isNotEmpty)
+        if (isNative(r) && r['conversation'] != null) ...[
+          if (r['trimmed'] == true) tx('仅保留最近 64,000 字符以内的可见消息', color: muted),
+          ExpansionTile(
+            title: tx(
+              '按原顺序查看 ${r["conversation"].length} 条消息',
+              weight: 6,
+              color: muted,
+            ),
+            tilePadding: EdgeInsets.zero,
+            children: [
+              for (final m in r['conversation'])
+                bubble(m['role'] == 'user', m['content']),
+            ],
+          ),
+        ] else if (prev.isNotEmpty)
           ExpansionTile(
             title: tx('预测使用的前 ${prev.length} 轮', weight: 6, color: muted),
             tilePadding: EdgeInsets.zero,
@@ -957,6 +987,9 @@ extension _Records on _DashboardState {
   }
 
   Widget memoryPanel(Json r) {
+    if (isNative(r)) {
+      return empty(LucideIcons.history, 'Native 仅使用当前会话', '此模式不会检索其他会话的历史样例。');
+    }
     final examples = (r['examples'] as List).cast<Json>();
     if (examples.isEmpty) {
       return empty(
@@ -1023,7 +1056,10 @@ extension _Records on _DashboardState {
       if (isLink(r)) '分析时间': stamp(r['savedAt'], full: true),
       if (r['actualAt'] != null) '输入记录时间': stamp(r['actualAt'], full: true),
       if (r['unverifiedNext'] == true) '核对状态': '无法确认相邻回合，已跳过回填',
-      if (r['snapshot'] != null)
+      if (r['agent'] == 'codex') '预测模式': PredictionMode.of(r).label,
+      if (r['snapshot'] != null && isNative(r))
+        '消息快照': '${r["conversation"].length} 条 · 按角色与顺序保存',
+      if (r['snapshot'] != null && !isNative(r))
         '检索快照': '${r["snapshot"]["pool"].length} 条候选 · v${r["memoryVersion"]}',
       if (r['inputHash'] != null) '输入摘要': r['inputHash'],
       if ((r['echoesRemoved'] ?? 0) > 0) '引用过滤': '已省略前次预测原文',
@@ -1040,6 +1076,8 @@ extension _Records on _DashboardState {
         'savedAt',
         'engine',
         'inputHash',
+        'mode',
+        'trimmed',
         'memoryVersion',
         'echoesRemoved',
         'primaryModel',

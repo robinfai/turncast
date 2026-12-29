@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'core/thread.dart';
+import 'core/mode.dart';
 import 'core/registry.dart';
 import 'ui.dart';
 
@@ -11,6 +12,7 @@ Future<List<Json>> _load(List<String> pair) =>
 class LinkDialog extends StatefulWidget {
   final String home, initial;
   final List<Json> records;
+  final PredictionMode initialMode;
   final Future<bool> Function() grant;
   const LinkDialog({
     super.key,
@@ -18,6 +20,7 @@ class LinkDialog extends StatefulWidget {
     required this.records,
     required this.grant,
     this.initial = '',
+    this.initialMode = PredictionMode.enhanced,
   });
   @override
   State<LinkDialog> createState() => _LinkDialogState();
@@ -25,6 +28,7 @@ class LinkDialog extends StatefulWidget {
 
 class _LinkDialogState extends State<LinkDialog> with Components {
   Json? preview;
+  late PredictionMode mode = widget.initialMode;
   final scroll = ScrollController();
   late final controller = TextEditingController(text: widget.initial);
   List<Json> rows = [];
@@ -71,7 +75,7 @@ class _LinkDialogState extends State<LinkDialog> with Components {
 
   void select(int n) {
     index = n;
-    preview = predictAt(rows.take(n + 1).toList(), widget.records);
+    preview = predictAt(rows.take(n + 1).toList(), widget.records, mode: mode);
   }
 
   void reset() {
@@ -119,6 +123,14 @@ class _LinkDialogState extends State<LinkDialog> with Components {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    modePicker(
+                      mode,
+                      (m) => setState(() {
+                        mode = m;
+                        if (rows.isNotEmpty) select(index);
+                      }),
+                    ),
+                    v12,
                     Row(
                       children: [
                         Expanded(
@@ -308,6 +320,8 @@ class _LinkDialogState extends State<LinkDialog> with Components {
                     child: tx(
                       result == null
                           ? '支持原始链接和带标题的链接。'
+                          : mode == PredictionMode.native
+                          ? '核对有序消息后发送，不读取其他会话。'
                           : '检索历史后确认发送，真实下一句不会参与预测。',
                       size: 12,
                       color: muted,

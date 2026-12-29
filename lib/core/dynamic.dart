@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'registry.dart';
+import 'mode.dart';
 
 // Application-level prediction contract from the frozen dynamic experiment.
 const taskInstruction =
@@ -60,8 +61,14 @@ String remoteData(Json row) => jsonEncode({
   },
   'conversation': conversationOf(row),
 });
-String predictionPrompt(Json row) =>
-    _template.replaceFirst('{case}', remoteData(row)) + taskInstruction;
+// Native's canonical message array is hashed and previewed locally. The
+// transport sends the individual messages, never this JSON as a user string.
+String predictionPrompt(Json row) => isNative(row)
+    ? jsonEncode([
+        ...conversationOf(row),
+        {'role': 'user', 'content': taskInstruction},
+      ])
+    : _template.replaceFirst('{case}', remoteData(row)) + taskInstruction;
 
 String compactMemory(String text, int limit) {
   final chars = text.runes.toList();

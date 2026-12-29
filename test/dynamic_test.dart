@@ -210,6 +210,7 @@ void main() {
           ModelConfig config,
           String key,
           String text, {
+          bool nativeMode = false,
           Duration timeout = Duration.zero,
         }) async {
           calls++;
@@ -252,11 +253,16 @@ void main() {
           queue: true,
         )!;
         db.setAutomatic(false);
-        await processStop((
-          home: home,
-          id: id,
-          key: 'test',
-        ), (c, k, p, {Duration timeout = Duration.zero}) async => fail('sent'));
+        await processStop(
+          (home: home, id: id, key: 'test'),
+          (
+            c,
+            k,
+            p, {
+            bool nativeMode = false,
+            Duration timeout = Duration.zero,
+          }) async => fail('sent'),
+        );
         expect(
           db.record(
             Agent.codex,
@@ -267,11 +273,16 @@ void main() {
           isNull,
         );
         db.setAutomatic(true);
-        await processStop((
-          home: home,
-          id: id,
-          key: 'test',
-        ), (c, k, p, {Duration timeout = Duration.zero}) async => fail('sent'));
+        await processStop(
+          (home: home, id: id, key: 'test'),
+          (
+            c,
+            k,
+            p, {
+            bool nativeMode = false,
+            Duration timeout = Duration.zero,
+          }) async => fail('sent'),
+        );
         expect(db.record(Agent.claude, event, 'test', queue: true), isNull);
       },
     );

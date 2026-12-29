@@ -7,6 +7,7 @@ import 'registry.dart';
 import 'zstd.dart';
 import 'visible.dart';
 import 'snapshot.dart';
+import 'mode.dart';
 
 String threadId(String input) {
   final matches = RegExp(
@@ -50,6 +51,7 @@ Future<List<Json>> readCodexFile(
   File file,
   String id, {
   bool memory = false,
+  bool ordered = false,
   String? through,
 }) async {
   final stream = file.path.endsWith('.zst')
@@ -62,6 +64,18 @@ Future<List<Json>> readCodexFile(
   bool submitted = false, nonText = false, skipped = false;
   String? seen, started;
   List<String> users = [];
+  List<Json> timeline = [];
+  bool hasFinal = false;
+  void assistant(String text, String phase) {
+    if (phase == 'final_answer') {
+      answer = text;
+      hasFinal = text.isNotEmpty;
+    }
+    if (ordered && text.isNotEmpty) {
+      timeline.add({'role': 'assistant', 'content': text});
+    }
+  }
+
   String visible(String raw) => visibleText(raw, memory: memory);
   int sequence = 0;
   await for (final line
@@ -78,6 +92,9 @@ Future<List<Json>> readCodexFile(
         !line.contains('"turn_aborted"') &&
         !line.contains('"user_message"') &&
         !line.contains('"UserMessage"') &&
+        !(ordered &&
+            (line.contains('"AgentMessage"') ||
+                line.contains('"agent_message"'))) &&
         (memory || !line.contains('"final_answer"'))) {
       continue;
     }
@@ -108,6 +125,8 @@ Future<List<Json>> readCodexFile(
       case 'task_started':
         sequence++;
         users = [];
+        timeline = [];
+        hasFinal = false;
         started = event['timestamp'];
         seen = null;
         skipped = false;
@@ -126,6 +145,24 @@ Future<List<Json>> readCodexFile(
         }
       case 'item_completed':
         final item = v['item'];
+        // Modern rollouts log public progress separately from final answers.
+        if (ordered &&
+            item is Json &&
+            item['type'] == 'AgentMessage' &&
+            item['content'] is List &&
+            const {'commentary', 'final_answer'}.contains(item['phase'])) {
+          final text = (item['content'] as List)
+              .whereType<Json>()
+              .where(
+                (b) =>
+                    const {'Text', 'text'}.contains(b['type']) &&
+                    b['text'] is String,
+              )
+              .map((b) => b['text'])
+              .join('\n');
+          assistant(visible(text), item['phase']);
+          continue;
+        }
         if (item is! Json ||
             item['type'] != 'UserMessage' ||
             item['content'] is! List) {
@@ -145,6 +182,7 @@ Future<List<Json>> readCodexFile(
         );
         if (user.isNotEmpty) {
           users.add(user);
+          if (ordered) timeline.add({'role': 'user', 'content': user});
           seen = event['timestamp'];
           prompt = submitted ? clip('$prompt\n$user', 12000) : user;
           submitted = true;
@@ -152,14 +190,30 @@ Future<List<Json>> readCodexFile(
           skipped = true;
         }
       case 'agent_message':
-        if (v['phase'] == 'final_answer' && v['message'] is String) {
-          answer = visible(v['message']);
+        if ((v['phase'] == 'final_answer' ||
+                ordered && v['phase'] == 'commentary') &&
+            v['message'] is String) {
+          final text = visible(v['message']);
+          if (!ordered ||
+              timeline.lastOrNull?['content'] != text ||
+              timeline.lastOrNull?['role'] != 'assistant') {
+            assistant(text, v['phase']);
+          }
         }
       case 'task_complete':
         if (turn == null || turn != v['turn_id']) continue;
         final completed = DateTime.tryParse(event['timestamp'] ?? '');
         if (v['last_agent_message'] is String) {
           answer = visible(v['last_agent_message']);
+        }
+        if (ordered) {
+          if (!submitted && prompt.isNotEmpty) {
+            timeline.insert(0, {'role': 'user', 'content': prompt});
+          }
+          if (answer.isNotEmpty &&
+              (!hasFinal || timeline.lastOrNull?['content'] != answer)) {
+            timeline.add({'role': 'assistant', 'content': answer});
+          }
         }
         if (completed != null && answer.isNotEmpty) {
           rows.add({
@@ -171,6 +225,7 @@ Future<List<Json>> readCodexFile(
             'time': completed.millisecondsSinceEpoch,
             'index': rows.length + 1,
             'sequence': sequence,
+            if (ordered) 'timeline': timeline,
             'users': users.isNotEmpty ? users : [if (prompt.isNotEmpty) prompt],
             'started': started,
             'seen': seen,
@@ -191,24 +246,35 @@ Future<List<Json>> readCodexFile(
 }
 
 /// Only the selected turn and its prefix reach this function.
-Json predictAt(List<Json> prefix, List<Json> local) {
+Json predictAt(
+  List<Json> prefix,
+  List<Json> local, {
+  PredictionMode mode = PredictionMode.enhanced,
+}) {
   final last = prefix.last;
   final before = prefix.sublist(max(0, prefix.length - 8), prefix.length - 1);
   final prior = [
     for (final m in before) {'user': m['prompt'], 'assistant': m['answer']},
   ];
+  final scope = mode == PredictionMode.native ? 'native-link' : 'link';
   final id = sha256
-      .convert(utf8.encode('link:${last["session"]}:${last["turn"]}'))
+      .convert(utf8.encode('$scope:${last["session"]}:${last["turn"]}'))
       .toString();
   final r = <String, dynamic>{
     ...last,
     'agent': 'codex',
     'source': 'link',
+    'mode': mode.name,
     'id': id,
     'prior': prior,
     'savedAt': DateTime.now().millisecondsSinceEpoch,
   };
-  predict(r, local.where((m) => m['source'] != 'link').toList());
+  predict(
+    r,
+    mode == PredictionMode.native
+        ? []
+        : local.where((m) => m['source'] != 'link').toList(),
+  );
   // Look for a recurring pattern strictly inside this prefix, never after it.
   final now = features('${last['prompt']} ${last['answer']}');
   double best = .58;

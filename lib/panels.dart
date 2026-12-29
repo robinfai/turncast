@@ -376,7 +376,7 @@ extension _Shell on _DashboardState {
   Widget unlinked() => empty(
     LucideIcons.folderOpen,
     '连接本地记录',
-    '请选择 ~/Library/Application Support/Turncast/ 下的 History.turncast 记录库。',
+    '请在 ~/Library/Application Support/ 下选择 Turncast 文件夹或其中的 History.turncast。首次使用可新建 Turncast 文件夹。',
     btn('选择记录库', LucideIcons.folderOpen, connect, filled: true),
   );
   Widget noRecords() =>

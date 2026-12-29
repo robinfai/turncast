@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'registry.dart';
 import 'predict.dart';
+import 'mode.dart';
 import 'snapshot.dart';
 
 class History {
@@ -59,8 +60,21 @@ class History {
     d['rows'] = [];
     d['links'] = [];
   });
-  void setAutomatic(bool enabled) => change((doc) {
+  void setAutomatic(bool enabled, {PredictionMode? mode}) => change((doc) {
     final s = state(doc, Agent.codex);
+    if (mode != null) s['mode'] = mode.name;
+    // Changing the scope of future requests invalidates queued and in-flight jobs.
+    for (final row in (doc['rows'] as List).cast<Json>()) {
+      if (row['agent'] == 'codex' &&
+          const {
+            'queued',
+            'preparing',
+            'needsKey',
+            'sending',
+          }.contains(row['job'])) {
+        row['job'] = 'cancelled';
+      }
+    }
     if (enabled) {
       s['deepSeekSince'] = DateTime.now().millisecondsSinceEpoch;
     } else {
@@ -143,7 +157,8 @@ class History {
       if (row['answer'] == '') {
         row.addAll({'engine': '隐私过滤', 'suggestion': '', 'examples': []});
       } else {
-        predict(row, rows.cast<Json>());
+        if (a == Agent.codex) row['mode'] = PredictionMode.of(status).name;
+        predict(row, isNative(row) ? [] : rows.cast<Json>());
         if (queue &&
             a == Agent.codex &&
             row['turn'] != '' &&

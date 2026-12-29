@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'package:turncast/core/registry.dart';
 import 'package:turncast/core/history.dart';
+import 'package:turncast/core/mode.dart';
 import 'package:turncast/core/automatic.dart';
 
 Future<void> main(List<String> args) async {
@@ -43,11 +44,14 @@ Future<void> main(List<String> args) async {
             currentPrompt(home, agent, packet),
             queue: true,
           );
+          final runner = File(Platform.resolvedExecutable);
+          final launcher = runner.uri.pathSegments.last == 'turncast-runtime'
+              ? '${runner.parent.path}/turncast-hook'
+              : runner.path;
           if (pending != null &&
-              File(Platform.resolvedExecutable).uri.pathSegments.last ==
-                  'turncast-hook') {
+              File(launcher).uri.pathSegments.last == 'turncast-hook') {
             await Process.start(
-              Platform.resolvedExecutable,
+              launcher,
               ['forecast', pending],
               workingDirectory: home,
               mode: ProcessStartMode.detached,
@@ -88,10 +92,11 @@ Future<void> main(List<String> args) async {
     jsonEncode({
       'agent': agent.name,
       'config': reg.config.path,
-      'command': reg.cmd,
+      'command': reg.registeredCommand,
       'registered': reg.installed(),
       'paused': status['paused'] == true,
       'last': status['last'],
+      if (agent == Agent.codex) 'mode': PredictionMode.of(status).name,
       'automaticDeepSeek': status['deepSeekSince'] != null,
     }),
   );

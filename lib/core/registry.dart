@@ -14,7 +14,16 @@ enum Agent {
 
 String support(String home) => '$home/Library/Application Support/Turncast';
 String libraryPath(String home) => '${support(home)}/History.turncast';
-String executable(String home) => '${support(home)}/turncast-hook';
+String legacyExecutable(String home) => '${support(home)}/turncast-hook';
+String executable(String home) {
+  final contents = File(Platform.resolvedExecutable).parent.parent;
+  if (contents.path.endsWith('.app/Contents')) {
+    final helper = File('${contents.path}/Helpers/turncast-hook');
+    if (helper.existsSync()) return helper.path;
+  }
+  return legacyExecutable(home);
+}
+
 String quoteShell(String s) => "'${s.replaceAll("'", "'\\''")}'";
 String command(String home, Agent agent) =>
     '${quoteShell(executable(home))} stop ${agent.name}';
@@ -56,6 +65,8 @@ class Registry {
   final Agent agent;
   Registry(this.home, this.agent);
   File get config => File(agent.config(home));
+  String get _legacy =>
+      '${quoteShell(legacyExecutable(home))} stop ${agent.name}';
   String get cmd => command(home, agent);
   List<dynamic> _groups(Json doc) {
     final hooks = doc.putIfAbsent('hooks', () => <String, dynamic>{});
@@ -69,7 +80,25 @@ class Registry {
   }
 
   bool _mine(dynamic h) =>
-      h is Json && h['type'] == 'command' && h['command'] == cmd;
+      h is Json &&
+      h['type'] == 'command' &&
+      (h['command'] == cmd || h['command'] == _legacy);
+  String get registeredCommand {
+    try {
+      if (config.existsSync()) {
+        final groups = _groups(jsonDecode(config.readAsStringSync()) as Json);
+        for (final g in groups) {
+          for (final h in g['hooks'] as List) {
+            if (_mine(h)) return h['command'];
+          }
+        }
+      }
+    } on Object {
+      // The actual update rechecks the file and reports read/parse failures.
+    }
+    return cmd;
+  }
+
   bool _has(dynamic group) => (group['hooks'] as List).any(_mine);
   bool installed() {
     if (!config.existsSync()) return false;
@@ -89,6 +118,11 @@ class Registry {
     final groups = _groups(doc);
     if (groups.any(_has) == enable) return false;
     if (enable) {
+      final target = executable(home);
+      if (target.contains('/AppTranslocation/') ||
+          target.startsWith('/Volumes/Turncast')) {
+        throw const FormatException('请先将 Turncast 拖到应用程序文件夹，再从那里打开并注册。');
+      }
       groups.add({
         'hooks': [
           {'type': 'command', 'command': cmd, 'timeout': 5},

@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dynamic.dart';
 import 'memory.dart';
+import 'mode.dart';
 import 'thread.dart';
 import 'registry.dart';
 import 'visible.dart';
@@ -91,10 +92,70 @@ Json buildForecast(
   if (last['session'] != row['session'] || last['turn'] != row['turn']) {
     throw const FormatException('无法定位指定的预测回合');
   }
-  final messages = visibleWindow(prefix);
   final cutoff =
       DateTime.tryParse(last['finished'] ?? '') ??
       DateTime.fromMillisecondsSinceEpoch(last['time'], isUtc: true);
+  if (isNative(row)) {
+    if (row['agent'] != 'codex') {
+      throw const FormatException('Native 仅支持 Codex');
+    }
+    // Only completed, public, same-thread text enters Native. Never query
+    // the cross-session index or use the local fallback as an example.
+    final messages = <Json>[];
+    int chars = 0;
+    bool trimmed = false;
+    for (final t in prefix.reversed) {
+      final timeline = t['timeline'];
+      if (timeline is! List || timeline.isEmpty) {
+        throw const FormatException('缺少原始消息顺序，请重新读取记录');
+      }
+      final turn = timeline.cast<Json>();
+      final size = turn.fold<int>(
+        0,
+        (n, m) => n + (m['content'] as String).runes.length,
+      );
+      if (chars + size > 64000) {
+        trimmed = true;
+        if (messages.isEmpty) {
+          // Keep the initiating message and most recent progress for a very long turn.
+          final first = turn.firstWhere(
+            (m) => m['role'] == 'user',
+            orElse: () => turn.first,
+          );
+          chars = (first['content'] as String).runes.length;
+          for (final m in turn.reversed) {
+            if (identical(m, first)) break;
+            chars += (m['content'] as String).runes.length;
+            if (chars > 64000) break;
+            messages.insert(0, m);
+          }
+          messages.insert(0, first);
+        }
+        break;
+      }
+      chars += size;
+      messages.insertAll(0, turn);
+    }
+    if (!messages.any((m) => m['role'] == 'user') ||
+        messages.last['role'] != 'assistant') {
+      throw const FormatException('没有足够的可见对话用于 Native 预测');
+    }
+    final input = <String, dynamic>{
+      'mode': 'native',
+      'conversation': messages,
+      'examples': <Json>[],
+    };
+    return {
+      ...input,
+      'cutoff': cutoff.toUtc().toIso8601String(),
+      'prompt': last['prompt'],
+      'answer': last['answer'],
+      'prior': <Json>[],
+      'trimmed': trimmed,
+      ...freezeInput(input, [], ''),
+    };
+  }
+  final messages = visibleWindow(prefix);
   // A user may ask the agent what the previous prediction was. Quoted
   // model output in the answer must not reinforce itself on the next turn.
   final quotes = <String>{};
@@ -145,6 +206,7 @@ Json buildForecast(
   final turns = _rounds(messages);
   return {
     ...input,
+    'mode': PredictionMode.enhanced.name,
     'prior': turns.take(turns.length - 1).toList(),
     'prompt': turns.last['user'],
     'answer': turns.last['assistant'],
@@ -234,11 +296,17 @@ Future<Json> prepareForecast(ForecastJob job) async {
   }
   final id = threadId('codex://threads/${row["session"]}');
   final file = await resolveThread(job.home, id);
-  final index = await refreshIndex(job.home);
-  final prefix = await readCodexFile(file, id, through: row['turn']);
+  final prefix = await readCodexFile(
+    file,
+    id,
+    through: row['turn'],
+    ordered: isNative(row),
+  );
   if (prefix.isEmpty || prefix.last['turn'] != row['turn']) {
     throw const FormatException('会话还未写完，未找到所选的已完成回合。');
   }
+  if (isNative(row)) return buildForecast(row, prefix, []);
+  final index = await refreshIndex(job.home);
   final pool = indexedPool(index);
   return {
     ...buildForecast(row, prefix, pool, previous: _previousForecasts(job.home)),

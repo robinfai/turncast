@@ -12,9 +12,21 @@ final class Documents {
     return URL(fileURLWithPath: home).appendingPathComponent(dir, isDirectory: true)
   }
   func accept(_ url: URL, as name: String) -> Bool {
-    guard url.standardizedFileURL.path == location(name).path else { return false }
+    let path = url.standardizedFileURL.path
+    let target = location(name)
+    let setup = name == "history" && path == target.deletingLastPathComponent().path
+    guard path == target.path || setup else { return false }
     if active[name] == nil {
       _ = url.startAccessingSecurityScopedResource()
+      if setup {
+        do {
+          try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700])
+        } catch {
+          url.stopAccessingSecurityScopedResource()
+          return false
+        }
+      }
       active[name] = url
     }
     if let data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
@@ -46,8 +58,13 @@ final class Documents {
     panel.showsHiddenFiles = true
     panel.allowsMultipleSelection = false
     panel.directoryURL = location(name)
+    panel.canCreateDirectories = true
     panel.prompt = "授权此目录"
     panel.message = "请选择 " + location(name).path
+    if name == "history" {
+      panel.directoryURL = location(name).deletingLastPathComponent().deletingLastPathComponent()
+      panel.message = "请选择 Turncast 文件夹或其中的 History.turncast。首次使用时，请在 Application Support 中新建并选择 Turncast 文件夹。"
+    }
     panel.begin { response in
       guard response == .OK, let url = panel.url else { result(false); return }
       result(self.accept(url, as: name))

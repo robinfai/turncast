@@ -91,8 +91,13 @@ extension _Hooks on _DashboardState {
                         ],
                       ),
                       v12,
+                      modePicker(
+                        codexMode,
+                        (m) => setAutoCodex(autoCodex, mode: m),
+                      ),
+                      v6,
                       tx(
-                        'Codex 新回合与会话链接共用最近 8 轮对话和最多 5 个更早的跨会话样例。自动预测固定使用 api.deepseek.com 的 deepseek-flash。Claude Code 仅手动调用模型。',
+                        '新回合使用所选模式，粘贴链接时可单独切换。自动预测仅使用 DeepSeek Flash。Claude Code 仅支持手动预测。',
                         size: 12,
                         color: muted,
                       ),
@@ -327,7 +332,9 @@ extension _Hooks on _DashboardState {
       (r) => r['agent'] == a.name,
     );
     final expanded = expandedHooks.contains(a);
-    final cmd = command(home, a);
+    final cmd = installed
+        ? Registry(home, a).registeredCommand
+        : command(home, a);
     Widget metric(String name, String value) => Expanded(
       child: Container(
         decoration: box(bg: plain, border: edge, radius: 8),

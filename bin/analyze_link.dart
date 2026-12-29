@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:turncast/core/history.dart';
 import 'package:turncast/core/forecast.dart';
+import 'package:turncast/core/mode.dart';
 import 'package:turncast/core/automatic.dart';
 import 'package:turncast/remote.dart';
 import 'package:turncast/core/registry.dart';
@@ -10,7 +11,7 @@ import 'package:turncast/core/thread.dart';
 Future<void> main(List<String> args) async {
   if (args.isEmpty) {
     stderr.writeln(
-      'analyze_link codex://threads/… [--round=1] [--save] [--deepseek]',
+      'analyze_link codex://threads/… [--round=1] [--save] [--deepseek] [--native]',
     );
     exitCode = 64;
     return;
@@ -26,6 +27,9 @@ Future<void> main(List<String> args) async {
   final result = predictAt(
     rows.take(n).toList(),
     (store.read()['rows'] as List).cast<Json>(),
+    mode: args.contains('--native')
+        ? PredictionMode.native
+        : PredictionMode.enhanced,
   );
   final fields = await prepareForecast((
     home: home,
@@ -39,6 +43,7 @@ Future<void> main(List<String> args) async {
       automaticApi,
       automaticKey(),
       predictionPrompt(result),
+      nativeMode: isNative(result),
       timeout: const Duration(seconds: 100),
     );
     adoptForecast(
@@ -57,7 +62,9 @@ Future<void> main(List<String> args) async {
       'selected': n,
       'examples': result['examples'].length,
       'inputHash': result['inputHash'],
-      'window': result['prior'].length + 1,
+      'mode': result['mode'],
+      'messages': result['conversation'].length,
+      if (!isNative(result)) 'window': result['prior'].length + 1,
       'suggestion': result['suggestion'],
       'engine': result['engine'],
       'reason': result['reason'],

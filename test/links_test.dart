@@ -177,74 +177,91 @@ void main() {
       expect(db.read()['rows'], isEmpty);
     },
   );
-  testWidgets(
-    'Link prediction displays exactly the dynamic request then saves the model as the primary suggestion',
-    (tester) async {
-      tester.view.physicalSize = const Size(1120, 744);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final db = History(libraryPath(home))..mark(Agent.codex, true);
-      final sent = <String>[];
-      await tester.pumpWidget(
-        Turncast(
-          testHome: home,
-          requester:
-              (
-                config,
-                key,
-                prompt, {
-                timeout = const Duration(seconds: 100),
-              }) async {
-                sent.add(prompt);
-                return '请核对交付物。';
-              },
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('从链接预测'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).last, link);
-      final read = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, '读取会话'),
-      );
-      await tester.runAsync(() async {
-        await (read.onPressed! as Future<void> Function())();
-      });
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('turn-10')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('生成预测'));
-      for (int i = 0; i < 60 && find.text('确认动态预测').evaluate().isEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 80));
-        await tester.runAsync(
-          () async => Future<void>.delayed(const Duration(milliseconds: 15)),
+  for (final ordered in [false, true]) {
+    testWidgets(
+      'Link mode ordered=$ordered previews and sends exactly the selected input',
+      (tester) async {
+        final title = ordered ? '确认 Native 预测' : '确认动态预测';
+        tester.view.physicalSize = const Size(1120, 744);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final db = History(libraryPath(home))..mark(Agent.codex, true);
+        final sent = <String>[];
+        await tester.pumpWidget(
+          Turncast(
+            testHome: home,
+            requester:
+                (
+                  config,
+                  key,
+                  prompt, {
+                  nativeMode = false,
+                  timeout = const Duration(seconds: 100),
+                }) async {
+                  expect(nativeMode, ordered);
+                  sent.add(prompt);
+                  return '请核对交付物。';
+                },
+          ),
         );
-      }
-      await tester.pumpAndSettle();
-      expect(find.text('确认动态预测'), findsOneWidget);
-      expect(sent, isEmpty);
-      final prompt = tester
-          .widgetList<SelectableText>(find.byType(SelectableText))
-          .map((w) => w.data ?? '')
-          .firstWhere((s) => s.contains(taskInstruction));
-      expect(prompt, contains('需求 11'));
-      expect(prompt, isNot(contains('需求 12')));
-      await tester.enterText(
-        find.byKey(const ValueKey('API Key')),
-        'only-for-test',
-      );
-      await tester.tap(find.text('发送并预测'));
-      await tester.pumpAndSettle();
-      expect(sent, [prompt]);
-      final result = db.read()['links'].single as Json;
-      expect(predictionPrompt(result), prompt);
-      expect(result['suggestion'], '请核对交付物。');
-      expect(result['primaryModel']['automatic'], false);
-      expect(result['prior'], hasLength(7));
-      expect(db.file.readAsStringSync(), isNot(contains('only-for-test')));
-    },
-  );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('从链接预测'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).last, link);
+        final read = tester.widget<OutlinedButton>(
+          find.widgetWithText(OutlinedButton, '读取会话'),
+        );
+        await tester.runAsync(() async {
+          await (read.onPressed! as Future<void> Function())();
+        });
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('turn-10')));
+        await tester.pumpAndSettle();
+        if (ordered) {
+          await tester.ensureVisible(find.text('Native'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Native'));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.text('生成预测'));
+        for (int i = 0; i < 60 && find.text(title).evaluate().isEmpty; i++) {
+          await tester.pump(const Duration(milliseconds: 80));
+          await tester.runAsync(
+            () async => Future<void>.delayed(const Duration(milliseconds: 15)),
+          );
+        }
+        await tester.pumpAndSettle();
+        expect(find.text(title), findsOneWidget);
+        expect(sent, isEmpty);
+        final prompt = tester
+            .widgetList<SelectableText>(find.byType(SelectableText))
+            .map((w) => w.data ?? '')
+            .firstWhere((s) => s.contains('This is an app-generated request'));
+        expect(prompt, contains('需求 11'));
+        expect(prompt, isNot(contains('需求 12')));
+        await tester.enterText(
+          find.byKey(const ValueKey('API Key')),
+          'only-for-test',
+        );
+        await tester.tap(find.text('发送并预测'));
+        await tester.pumpAndSettle();
+        expect(sent, [prompt]);
+        final result = db.read()['links'].single as Json;
+        expect(predictionPrompt(result), prompt);
+        expect(result['suggestion'], '请核对交付物。');
+        expect(result['primaryModel']['automatic'], false);
+        expect(result['mode'], ordered ? 'native' : 'enhanced');
+        if (ordered) {
+          expect(nativeMessages(prompt), hasLength(23));
+          expect(result['examples'], isEmpty);
+        } else {
+          expect(result['prior'], hasLength(7));
+        }
+        expect(db.file.readAsStringSync(), isNot(contains('only-for-test')));
+      },
+    );
+  }
 
   testWidgets('Opens link sheet and validates a bad link', (tester) async {
     tester.view.physicalSize = const Size(940, 600);

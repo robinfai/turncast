@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart';
 import 'core/history.dart';
 import 'core/forecast.dart';
+import 'core/mode.dart';
 import 'core/automatic.dart';
 import 'core/memory.dart';
 import 'core/snapshot.dart';
@@ -409,7 +410,7 @@ class _DashboardState extends State<Dashboard> with Components {
         : '';
     if (!await confirm(
       '${enable ? "注册" : "移除"} ${a.label} Stop hook',
-      '只会${enable ? "添加" : "移除"} Turncast 的命令，原有条目会保留。请选择 ${a.folder} 目录以授权修改 ${a.file}。\n\n${reg.cmd}$tip',
+      '只会${enable ? "添加" : "移除"} Turncast 的命令，原有条目会保留。请选择 ${a.folder} 目录以授权修改 ${a.file}。\n\n${enable ? reg.cmd : reg.registeredCommand}$tip',
       enable ? '继续注册' : '移除',
       dangerAction: !enable,
     )) {
@@ -478,6 +479,7 @@ class _DashboardState extends State<Dashboard> with Components {
         initial: initial,
         grant: () => access('codex', ask: true),
         records: all,
+        initialMode: codexMode,
       ),
     );
     if (r == null || !mounted) return;
@@ -518,18 +520,22 @@ class _DashboardState extends State<Dashboard> with Components {
     selectId(r['id']);
   }
 
-  Future<ModelChoice?> modelDialog({String? prompt, bool primary = false}) =>
-      showDialog<ModelChoice>(
-        context: context,
-        builder: (_) => ModelDialog(
-          settings: models,
-          access: modelAccess,
-          prompt: prompt,
-          primary: primary,
-          automatic: autoCodex,
-          requester: widget.requester,
-        ),
-      );
+  Future<ModelChoice?> modelDialog({
+    String? prompt,
+    bool primary = false,
+    bool nativeMode = false,
+  }) => showDialog<ModelChoice>(
+    context: context,
+    builder: (_) => ModelDialog(
+      settings: models,
+      access: modelAccess,
+      prompt: prompt,
+      primary: primary,
+      automatic: autoCodex,
+      nativeMode: nativeMode,
+      requester: widget.requester,
+    ),
+  );
 
   Future<void> configureModels() async {
     final choice = await modelDialog();
