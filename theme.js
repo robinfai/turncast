@@ -12,7 +12,7 @@
   function sync() {
     const value = preference === 'auto' ? (system.matches ? 'dark' : 'light') : preference;
     root.dataset.theme = value;
-    const filename = key => 'diagrams/' + key + (value === 'dark' ? '' : '-light') + '.svg?v=folio1';
+    const filename = key => 'diagrams/' + key + (value === 'dark' ? '' : '-light') + '.svg?v=duo1';
     document.querySelectorAll('[data-plate]').forEach(link => {
       const url = filename(link.dataset.plate);
       link.setAttribute('href', url);
@@ -27,7 +27,7 @@
     }
     document.querySelectorAll('[data-appearance]').forEach(btn =>
       btn.setAttribute('aria-pressed', String(btn.dataset.appearance === preference)));
-    document.querySelector('meta[name="theme-color"]').content = value === 'dark' ? '#141311' : '#faf7ef';
+    document.querySelector('meta[name="theme-color"]').content = value === 'dark' ? '#1c2026' : '#f8f8f5';
   }
   sync();
   system.addEventListener('change', sync);

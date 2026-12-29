@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
 <title id="title">Native　按角色重建</title><desc id="desc">仅读取当前会话中的用户输入、助手进度和最终回复，再附加一条预测指令。</desc>
-<rect width="960" height="540" fill="#141311"/>
-<text x="36" y="58" text-anchor="start" fill="#eee8da" font-size="34" font-weight="700" font-family="Songti SC,STSong,Georgia,serif">Native　按角色重建</text>
-<text x="924" y="55" text-anchor="end" fill="#9e9587" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">当前会话 · 一次请求</text>
-<path d="M36 80H924M36 85H924" fill="none" stroke="#eee8da" stroke-width="1.5"/>
-<text x="38" y="132" text-anchor="start" fill="#9e9587" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">按原始顺序读取</text>
-<text x="515" y="132" text-anchor="start" fill="#9e9587" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">有序消息数组</text>
-<path d="M50 173V354" fill="none" stroke="#6ba2ff" stroke-width="3.5"/>
-<circle cx="50" cy="182" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
-<text x="79" y="190" text-anchor="start" fill="#eee8da" font-size="24" font-weight="620" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用户输入</text>
-<path d="M260 182H465" fill="none" stroke="#6ba2ff" stroke-width="2.7"/>
-<path d="M466 182l-16 -9v18Z" fill="#6ba2ff"/>
-<text x="515" y="190" text-anchor="start" fill="#6ba2ff" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">user</text>
-<text x="920" y="190" text-anchor="end" fill="#eee8da" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用户文本</text>
-<path d="M515 224H924" fill="none" stroke="#453f35" stroke-width="1.5"/>
-<circle cx="50" cy="265" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
-<text x="79" y="273" text-anchor="start" fill="#eee8da" font-size="24" font-weight="620" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">助手进度</text>
-<path d="M260 265H465" fill="none" stroke="#6ba2ff" stroke-width="2.7"/>
-<path d="M466 265l-16 -9v18Z" fill="#6ba2ff"/>
-<text x="515" y="273" text-anchor="start" fill="#6ba2ff" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">assistant</text>
-<text x="920" y="273" text-anchor="end" fill="#eee8da" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">进度文本</text>
-<path d="M515 307H924" fill="none" stroke="#453f35" stroke-width="1.5"/>
-<circle cx="50" cy="348" r="8" fill="#141311" stroke="#6ba2ff" stroke-width="3.8"/>
-<text x="79" y="356" text-anchor="start" fill="#eee8da" font-size="24" font-weight="620" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">最终回复</text>
-<path d="M260 348H465" fill="none" stroke="#6ba2ff" stroke-width="2.7"/>
-<path d="M466 348l-16 -9v18Z" fill="#6ba2ff"/>
-<text x="515" y="356" text-anchor="start" fill="#6ba2ff" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">assistant</text>
-<text x="920" y="356" text-anchor="end" fill="#eee8da" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">回复文本</text>
-<path d="M515 390H924" fill="none" stroke="#453f35" stroke-width="1.5"/>
-<circle cx="50" cy="426" r="8" fill="#141311" stroke="#ee6a52" stroke-width="3.8"/>
-<text x="79" y="434" text-anchor="start" fill="#eee8da" font-size="24" font-weight="620" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">追加预测指令</text>
-<path d="M260 426H465" fill="none" stroke="#ee6a52" stroke-width="2.7"/>
-<path d="M466 426l-16 -9v18Z" fill="#ee6a52"/>
-<text x="515" y="434" text-anchor="start" fill="#ee6a52" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">user</text>
-<text x="920" y="434" text-anchor="end" fill="#eee8da" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">预测任务</text>
-<path d="M36 467H924" fill="none" stroke="#453f35" stroke-width="2"/>
-<text x="38" y="507" text-anchor="start" fill="#eee8da" font-size="21" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">对话窗口最多 64,000 字符。回放核对角色、文本和顺序。</text>
-<text x="802" y="507" text-anchor="start" fill="#6ba2ff" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">SHA-256</text>
+<rect width="960" height="540" fill="#1c2026"/>
+<text x="36" y="58" text-anchor="start" fill="#d1d7de" font-size="34" font-weight="700" font-family="Songti SC,STSong,Georgia,serif">Native　按角色重建</text>
+<text x="924" y="55" text-anchor="end" fill="#a5afbc" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">当前会话 · 一次请求</text>
+<path d="M36 80H924M36 85H924" fill="none" stroke="#d1d7de" stroke-width="1.5"/>
+<text x="38" y="132" text-anchor="start" fill="#a5afbc" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">按原始顺序读取</text>
+<text x="515" y="132" text-anchor="start" fill="#a5afbc" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">有序消息数组</text>
+<path d="M50 173V354" fill="none" stroke="#91b2df" stroke-width="3.5"/>
+<circle cx="50" cy="182" r="8" fill="#1c2026" stroke="#91b2df" stroke-width="3.8"/>
+<text x="79" y="190" text-anchor="start" fill="#d1d7de" font-size="24" font-weight="620" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用户输入</text>
+<path d="M260 182H465" fill="none" stroke="#91b2df" stroke-width="2.7"/>
+<path d="M466 182l-16 -9v18Z" fill="#91b2df"/>
+<text x="515" y="190" text-anchor="start" fill="#91b2df" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">user</text>
+<text x="920" y="190" text-anchor="end" fill="#d1d7de" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用户文本</text>
+<path d="M515 224H924" fill="none" stroke="#495461" stroke-width="1.5"/>
+<circle cx="50" cy="265" r="8" fill="#1c2026" stroke="#91b2df" stroke-width="3.8"/>
+<text x="79" y="273" text-anchor="start" fill="#d1d7de" font-size="24" font-weight="620" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">助手进度</text>
+<path d="M260 265H465" fill="none" stroke="#91b2df" stroke-width="2.7"/>
+<path d="M466 265l-16 -9v18Z" fill="#91b2df"/>
+<text x="515" y="273" text-anchor="start" fill="#91b2df" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">assistant</text>
+<text x="920" y="273" text-anchor="end" fill="#d1d7de" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">进度文本</text>
+<path d="M515 307H924" fill="none" stroke="#495461" stroke-width="1.5"/>
+<circle cx="50" cy="348" r="8" fill="#1c2026" stroke="#91b2df" stroke-width="3.8"/>
+<text x="79" y="356" text-anchor="start" fill="#d1d7de" font-size="24" font-weight="620" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">最终回复</text>
+<path d="M260 348H465" fill="none" stroke="#91b2df" stroke-width="2.7"/>
+<path d="M466 348l-16 -9v18Z" fill="#91b2df"/>
+<text x="515" y="356" text-anchor="start" fill="#91b2df" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">assistant</text>
+<text x="920" y="356" text-anchor="end" fill="#d1d7de" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">回复文本</text>
+<path d="M515 390H924" fill="none" stroke="#495461" stroke-width="1.5"/>
+<circle cx="50" cy="426" r="8" fill="#1c2026" stroke="#df9687" stroke-width="3.8"/>
+<text x="79" y="434" text-anchor="start" fill="#d1d7de" font-size="24" font-weight="620" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">追加预测指令</text>
+<path d="M260 426H465" fill="none" stroke="#df9687" stroke-width="2.7"/>
+<path d="M466 426l-16 -9v18Z" fill="#df9687"/>
+<text x="515" y="434" text-anchor="start" fill="#df9687" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">user</text>
+<text x="920" y="434" text-anchor="end" fill="#d1d7de" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">预测任务</text>
+<path d="M36 467H924" fill="none" stroke="#495461" stroke-width="2"/>
+<text x="38" y="507" text-anchor="start" fill="#d1d7de" font-size="21" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">对话窗口最多 64,000 字符。回放核对角色、文本和顺序。</text>
+<text x="802" y="507" text-anchor="start" fill="#91b2df" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">SHA-256</text>
 </svg>

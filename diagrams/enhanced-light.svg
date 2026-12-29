@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
 <title id="title">Enhanced　合成一条消息</title><desc id="desc">取目标时点前最近的对话，检索其他会话的历史例子，合并为一条用户消息。</desc>
-<rect width="960" height="540" fill="#faf7ef"/>
-<text x="36" y="58" text-anchor="start" fill="#191714" font-size="34" font-weight="700" font-family="Songti SC,STSong,Georgia,serif">Enhanced　合成一条消息</text>
-<text x="924" y="55" text-anchor="end" fill="#675f54" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">跨会话参考 · 一次请求</text>
-<path d="M36 80H924M36 85H924" fill="none" stroke="#191714" stroke-width="1.5"/>
-<text x="38" y="132" text-anchor="start" fill="#675f54" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">输入来源</text>
-<text x="516" y="132" text-anchor="start" fill="#675f54" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">一条 user 消息</text>
-<path d="M39 219H313Q336 219 336 242V270Q336 292 358 292H477" fill="none" stroke="#1248b8" stroke-width="4"/>
-<path d="M39 373H313Q336 373 336 350V314Q336 292 358 292" fill="none" stroke="#c03520" stroke-width="4"/>
-<path d="M52 229V309" fill="none" stroke="#675f54" stroke-width="2" stroke-dasharray="6 6"/>
-<path d="M44 295L52 309L60 295" fill="none" stroke="#675f54" stroke-width="2"/>
-<circle cx="52" cy="219" r="8" fill="#faf7ef" stroke="#1248b8" stroke-width="3.8"/>
-<text x="39" y="196" text-anchor="start" fill="#1248b8" font-size="27" font-weight="700" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">当前会话</text>
-<text x="74" y="253" text-anchor="start" fill="#191714" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">最多 8 轮 · 约 12,000 字符</text>
-<circle cx="52" cy="373" r="8" fill="#faf7ef" stroke="#c03520" stroke-width="3.8"/>
-<text x="39" y="350" text-anchor="start" fill="#c03520" font-size="27" font-weight="700" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">其他会话</text>
-<text x="74" y="407" text-anchor="start" fill="#191714" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">每个会话取一例，最多 5 例</text>
-<text x="74" y="296" text-anchor="start" fill="#675f54" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用当前对话匹配历史场景</text>
-<circle cx="358" cy="292" r="7" fill="#1248b8" stroke="#1248b8" stroke-width="3.8"/>
-<path d="M476 292l-16 -9v18Z" fill="#1248b8"/>
-<path d="M502 157H488V429H502" fill="none" stroke="#191714" stroke-width="2"/>
-<text x="516" y="184" text-anchor="start" fill="#c03520" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">past_examples</text>
-<text x="516" y="220" text-anchor="start" fill="#191714" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">更早的请求、回复和当时的下一句</text>
-<path d="M516 245H924" fill="none" stroke="#d4cab8" stroke-width="1.5"/>
-<text x="516" y="286" text-anchor="start" fill="#1248b8" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">conversation</text>
-<text x="516" y="324" text-anchor="start" fill="#191714" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用户输入与助手最终回复</text>
-<path d="M516 350H924" fill="none" stroke="#d4cab8" stroke-width="1.5"/>
-<text x="516" y="403" text-anchor="start" fill="#191714" font-size="24" font-weight="640" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">预测指令</text>
-<path d="M36 461H924" fill="none" stroke="#d4cab8" stroke-width="2"/>
-<text x="38" y="507" text-anchor="start" fill="#191714" font-size="21" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">回放时用原候选池复算排序，核对提示词原文。</text>
-<text x="802" y="507" text-anchor="start" fill="#1248b8" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">SHA-256</text>
+<rect width="960" height="540" fill="#f8f8f5"/>
+<text x="36" y="58" text-anchor="start" fill="#303a46" font-size="34" font-weight="700" font-family="Songti SC,STSong,Georgia,serif">Enhanced　合成一条消息</text>
+<text x="924" y="55" text-anchor="end" fill="#586777" font-size="20" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">跨会话参考 · 一次请求</text>
+<path d="M36 80H924M36 85H924" fill="none" stroke="#303a46" stroke-width="1.5"/>
+<text x="38" y="132" text-anchor="start" fill="#586777" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">输入来源</text>
+<text x="516" y="132" text-anchor="start" fill="#586777" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">一条 user 消息</text>
+<path d="M39 219H313Q336 219 336 242V270Q336 292 358 292H477" fill="none" stroke="#406696" stroke-width="4"/>
+<path d="M39 373H313Q336 373 336 350V314Q336 292 358 292" fill="none" stroke="#a35245" stroke-width="4"/>
+<path d="M52 229V309" fill="none" stroke="#586777" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M44 295L52 309L60 295" fill="none" stroke="#586777" stroke-width="2"/>
+<circle cx="52" cy="219" r="8" fill="#f8f8f5" stroke="#406696" stroke-width="3.8"/>
+<text x="39" y="196" text-anchor="start" fill="#406696" font-size="27" font-weight="700" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">当前会话</text>
+<text x="74" y="253" text-anchor="start" fill="#303a46" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">最多 8 轮 · 约 12,000 字符</text>
+<circle cx="52" cy="373" r="8" fill="#f8f8f5" stroke="#a35245" stroke-width="3.8"/>
+<text x="39" y="350" text-anchor="start" fill="#a35245" font-size="27" font-weight="700" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">其他会话</text>
+<text x="74" y="407" text-anchor="start" fill="#303a46" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">每个会话取一例，最多 5 例</text>
+<text x="74" y="296" text-anchor="start" fill="#586777" font-size="19" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用当前对话匹配历史场景</text>
+<circle cx="358" cy="292" r="7" fill="#406696" stroke="#406696" stroke-width="3.8"/>
+<path d="M476 292l-16 -9v18Z" fill="#406696"/>
+<path d="M502 157H488V429H502" fill="none" stroke="#303a46" stroke-width="2"/>
+<text x="516" y="184" text-anchor="start" fill="#a35245" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">past_examples</text>
+<text x="516" y="220" text-anchor="start" fill="#303a46" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">更早的请求、回复和当时的下一句</text>
+<path d="M516 245H924" fill="none" stroke="#cbd3da" stroke-width="1.5"/>
+<text x="516" y="286" text-anchor="start" fill="#406696" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">conversation</text>
+<text x="516" y="324" text-anchor="start" fill="#303a46" font-size="22" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">用户输入与助手最终回复</text>
+<path d="M516 350H924" fill="none" stroke="#cbd3da" stroke-width="1.5"/>
+<text x="516" y="403" text-anchor="start" fill="#303a46" font-size="24" font-weight="640" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">预测指令</text>
+<path d="M36 461H924" fill="none" stroke="#cbd3da" stroke-width="2"/>
+<text x="38" y="507" text-anchor="start" fill="#303a46" font-size="21" font-weight="500" font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">回放时用原候选池复算排序，核对提示词原文。</text>
+<text x="802" y="507" text-anchor="start" fill="#406696" font-size="22" font-weight="600" font-family="Menlo,Consolas,monospace">SHA-256</text>
 </svg>

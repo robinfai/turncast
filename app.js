@@ -230,7 +230,7 @@
           title: '收到 Codex Stop',
           l1: '去重并保存本地建议',
           l2: '回合完成时刻记为 T',
-          status: '当前通路起点',
+          status: '预测起点',
           tone: 'active',
           summary: 'Stop 按 Agent、会话和回合去重。完成事件晚于 Stop 写入日志时，后台最多尝试读取五次。',
           cells: [
@@ -246,7 +246,7 @@
           title: '粘贴会话链接',
           l1: '选定任意已完成回合',
           l2: '以该轮结束时间为 T',
-          status: '当前通路起点',
+          status: '预测起点',
           tone: 'active',
           summary: '从本机会话中选一个已完成回合，再选择 Enhanced 或 Native。',
           cells: [
@@ -279,7 +279,7 @@
           title: '当前会话裁剪',
           l1: '截至 T 最近最多 8 轮',
           l2: 'user 与最终回复约 12k 字符',
-          status: 'Enhanced 当前通道',
+          status: 'Enhanced',
           tone: 'active',
           summary: '从选定回合向前取连续对话，遇到中断就停止。',
           cells: [
@@ -294,7 +294,7 @@
         title: '当前会话时间线',
         l1: '用户输入、公开进度、回复',
         l2: '每条 12k，窗口 64k 字符',
-        status: 'Native 唯一通道',
+        status: 'Native',
         tone: 'active',
         summary: '保留助手的公开进度和最终回复。超出窗口时，优先移除最早的回合。',
         cells: [
@@ -343,7 +343,7 @@
         title: '跨会话历史重排',
         l1: '先筛选 T 前的合格样例',
         l2: 'TF-IDF 与重排，最多 5 例',
-        status: 'Enhanced 跨会话通道',
+        status: 'Enhanced',
         tone: 'active',
         summary: '用其他会话的请求、回复和当时的下一句作参考。先按时间过滤，避免未来的对话影响词频。',
         cells: [
@@ -535,24 +535,45 @@
 
   }
 
-  // Both layouts read the same snapshot and mode. The map never requests a prediction.
+  // The two lanes remain mounted. Only the selected lane supplies the shared payload.
   const track = document.getElementById('track');
+  const lanes = track.querySelectorAll('[data-lane]');
   const stops = track.querySelectorAll('[data-node], [data-start]');
-  const inspector = document.querySelector('.flow-inspector');
+  const inspector = document.getElementById('nodeInfo');
+  const toggle = document.getElementById('nodeToggle');
 
-  function activateStop(stop) {
-    if (stop.dataset.start) state.op = stop.dataset.start;
-    state.selectedNode = stop.dataset.node || 'trigger';
-    renderFlowAll();
-    if (!stop.dataset.start && inspector.getBoundingClientRect().top > window.innerHeight - 64) {
+  function showInspector(open) {
+    inspector.hidden = !open;
+    renderTrack();
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open && inspector.getBoundingClientRect().bottom > window.innerHeight) {
       inspector.scrollIntoView({block: 'nearest'});
     }
   }
+  toggle.addEventListener('click', () => showInspector(inspector.hidden));
+
+  function activateStop(stop) {
+    const lane = stop.closest('[data-lane]');
+    if (stop.dataset.start) state.op = stop.dataset.start;
+    state.selectedNode = stop.dataset.node || 'trigger';
+    if (lane && lane.dataset.lane !== state.route) {
+      setRoute(lane.dataset.lane, true);
+    } else {
+      renderFlowAll();
+    }
+    if (!stop.dataset.start) showInspector(true);
+  }
+
+  lanes.forEach(lane => {
+    lane.addEventListener('click', event => {
+      if (!event.target.closest('[data-node]')) setRoute(lane.dataset.lane, true);
+    });
+  });
 
   stops.forEach(stop => {
     stop.setAttribute('role', 'button');
     stop.setAttribute('tabindex', '0');
-    stop.setAttribute('aria-controls', 'inspectorTitle inspectorSummary inspectorGrid');
+    stop.setAttribute('aria-controls', 'nodeInfo');
     stop.addEventListener('click', () => activateStop(stop));
     stop.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -565,15 +586,23 @@
   function renderTrack() {
     document.body.dataset.op = state.op;
     document.querySelector('.is-pred .specimen-tag').textContent = state.op === 'replay' ? '原预测' : '预测下句';
+    lanes.forEach(lane => lane.classList.toggle('muted-lane', lane.dataset.lane !== state.route));
     stops.forEach(stop => {
       const node = stop.dataset.node;
+      const lane = stop.closest('[data-lane]');
+      const route = lane ? lane.dataset.lane : state.route;
+      const active = route === state.route;
+      const label = route === 'native' ? 'Native' : 'Enhanced';
       if (node) {
-        const spec = getNodeSpec(state.route, state.op, node);
-        stop.setAttribute('aria-label', spec.title + '，' + spec.l1 + '，' + spec.l2);
+        const spec = getNodeSpec(route, state.op, node);
+        const prefix = lane ? (active ? '' : '切换到 ') + label + '，' : '';
+        const title = lane && node === 'pack' ? '追加预测指令' : spec.title;
+        stop.setAttribute('aria-label', prefix + title + '，' + spec.l1 + '，' + spec.l2);
+        stop.setAttribute('aria-pressed', String(!inspector.hidden && active && node === state.selectedNode));
       } else {
         stop.setAttribute('aria-label', stop.dataset.start === 'stop' ? '看 Codex Stop 流程' : '看粘贴会话链接流程');
+        stop.setAttribute('aria-pressed', String(stop.dataset.start === state.op));
       }
-      stop.setAttribute('aria-pressed', String(node ? node === state.selectedNode : stop.dataset.start === state.op));
     });
   }
 
@@ -950,6 +979,7 @@
   /* ---------- Event Wiring (Zero Inline Handlers) ---------- */
   function setRoute(nextRoute, syncPayloadTab) {
     state.route = nextRoute === 'native' ? 'native' : 'enhanced';
+    if (state.route === 'native' && state.selectedNode === 'history') state.selectedNode = 'current';
     if (syncPayloadTab && state.payloadTab !== 'both') {
       state.payloadTab = state.route;
     }
@@ -970,17 +1000,15 @@
     });
   });
 
-  document.getElementById('inspectorPrev').addEventListener('click', function () {
-    var idx = NODE_ORDER.indexOf(state.selectedNode);
-    state.selectedNode = NODE_ORDER[(idx - 1 + NODE_ORDER.length) % NODE_ORDER.length];
+  function stepNode(delta) {
+    const order = NODE_ORDER.filter(node => state.route === 'enhanced' || node !== 'history');
+    const idx = order.indexOf(state.selectedNode);
+    state.selectedNode = order[(idx + delta + order.length) % order.length];
     renderFlowAll();
-  });
+  }
 
-  document.getElementById('inspectorNext').addEventListener('click', function () {
-    var idx = NODE_ORDER.indexOf(state.selectedNode);
-    state.selectedNode = NODE_ORDER[(idx + 1) % NODE_ORDER.length];
-    renderFlowAll();
-  });
+  document.getElementById('inspectorPrev').addEventListener('click', () => stepNode(-1));
+  document.getElementById('inspectorNext').addEventListener('click', () => stepNode(1));
 
   document.querySelectorAll('[data-jump-route]').forEach(function (btn) {
     btn.addEventListener('click', function () {
